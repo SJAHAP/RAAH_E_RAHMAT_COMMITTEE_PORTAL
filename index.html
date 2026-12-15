@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light only" />
+  <title>Organising Committee ID Registration | 2-Day Grand Raah e Rahmat Conference</title>
+  <meta name="description" content="Official Organising Committee ID Card Registration Portal for the 2-Day Grand Raah e Rahmat Conference (26th & 27th December 2026 • Sitara Grounds, Vijayawada) organized by Subai Jamiat Ahle Hadees Andhra Pradesh." />
+
+  <!-- Open Graph / WhatsApp / Facebook Link Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Subai Jamiat Ahle Hadees Andhra Pradesh" />
+  <meta property="og:title" content="Organising Committee ID Card Registration | 2-Day Grand Raah e Rahmat Conference" />
+  <meta property="og:description" content="Official Organising Committee ID Portal (26th & 27th December 2026 • Sitara Grounds, Vijayawada)." />
+  <meta property="og:image" content="og-preview.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Organising Committee ID Card Registration | 2-Day Grand Raah e Rahmat Conference" />
+  <meta name="twitter:description" content="Official Organising Committee ID Portal (26th & 27th December 2026 • Sitara Grounds, Vijayawada)." />
+  <meta name="twitter:image" content="og-preview.jpg" />
+
+  <!-- Google Fonts: Bebas Neue, Plus Jakarta Sans & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+
+  <!-- html2pdf.js CDN for single-page A4 PDF confirmation slip generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Top Sticky Navigation Bar -->
+  <header class="header-wrapper">
+    <div class="header-container">
+      <a href="#" class="brand-section">
+        <img src="logo.png" alt="Subai Jamiat Ahle Hadees Andhra Pradesh Logo" class="navbar-logo" />
+        <div class="brand-text">
+          <h1>Subai Jamiat Ahle Hadees Andhra Pradesh</h1>
+          <p>Official Organising Committee ID Portal</p>
+        </div>
+      </a>
+
+      <div class="header-actions">
+        <button type="button" class="pill-btn" id="openSeatModalBtn" title="View live seat availability across Cabinet, Districts, and Committees">
+          <span class="pulse-dot"></span>
+          <span>Live Seat Quotas</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-wrapper">
+    <div class="hero-content">
+      <div class="event-tag">
+        26th &amp; 27th December 2026 &bull; Sitara Grounds, Vijayawada
+      </div>
+      <div class="conference-title-stack">
+        <span class="conf-prefix">2-Day Grand</span>
+        <h2 class="conf-main-title">Raah e Rahmat Conference</h2>
+      </div>
+      <h3 class="hero-brigade-title">Organising Committee ID Card Registration</h3>
+      <p class="hero-subtitle">
+        Submit your official committee designation, contact details, and studio passport photograph to generate and verify your <strong>56mm &times; 86mm</strong> conference accreditation ID card.
+      </p>
+
+      <div class="hero-stats-bar">
+        <div class="stat-item">
+          <span>Organized By:</span>
+          <strong>Subai Jamiat Ahle Hadees AP</strong>
+        </div>
+        <div class="stat-item">
+          <span>AP Districts Covered:</span>
+          <strong>23 Districts</strong>
+        </div>
+        <div class="stat-item">
+          <span>Total Registered:</span>
+          <strong id="heroTotalRegistered">Live Sync</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Application Body -->
+  <main class="main-content">
+
+    <!-- 2-Step Progress Stepper -->
+    <div class="stepper-card" id="stepperCard">
+      <div class="stepper-header">
+        <div class="stepper-step-indicator">
+          <span class="stepper-step-badge" id="stepCounterBadge">Step 1 of 2</span>
+          <span id="stepTitleDisplay">Details &amp; Category</span>
+        </div>
+        <div class="stepper-progress-percentage" id="progressPercentage">0% Completed</div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-bar" id="stepperProgressBar" style="width: 0%;"></div>
+      </div>
+
+      <nav class="step-nav-pills two-steps" aria-label="Registration Steps">
+        <button type="button" class="step-nav-pill active" data-step="1">
+          <span class="step-num-icon">1</span>
+          <span>Details &amp; Category</span>
+        </button>
+        <button type="button" class="step-nav-pill" data-step="2">
+          <span class="step-num-icon">2</span>
+          <span>Passport Photo &amp; Live ID Card Preview</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Form Card -->
+    <div class="form-card" id="formCard">
+      <form id="committeeForm" novalidate>
+
+        <!-- ================================================================
+             STEP 1: DETAILS & CATEGORY
+        ================================================================= -->
+        <div class="step-pane active" id="stepPane1" data-step="1">
+          <div class="section-header">
+            <div class="section-pretitle">Step 1 of 2</div>
+            <h3 class="section-title">
+              <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
+              </svg>
+              Member Details &amp; Committee Role
+            </h3>
+            <p class="section-desc">Enter your full name as per Government ID, select your committee category and designation, and provide contact numbers.</p>
+          </div>
+
+          <div class="form-grid two-cols">
+
+            <!-- 1. Full Name (as per Government ID) -->
+            <div class="form-group col-span-2" id="groupFullName">
+              <label class="form-label" for="fullName">
+                <span>Full Name (as per Government ID)<span class="required">*</span></span>
+                <span class="label-badge-upper">Auto-UPPERCASE on ID Card</span>
+              </label>
+              <div class="input-container input-with-icon">
+                <svg class="input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+                <input type="text" id="fullName" name="fullName" class="form-input uppercase-input" placeholder="E.G. SHAIK ABDUL RAHIM" autocomplete="name" required />
+              </div>
+              <span class="field-hint">Printed in UPPERCASE as Line 1 on your official ID card.</span>
+              <span class="field-error" id="errorFullName">Please enter your full name as per Government ID (at least 2 characters).</span>
+            </div>
+
+            <!-- 2. Committee Category -->
+            <div class="form-group" id="groupCategory">
+              <label class="form-label" id="labelCategory" for="categorySelect">
+                <span>Committee Category<span class="required">*</span></span>
+              </label>
+              <div class="input-container input-with-icon">
+                <svg class="input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                </svg>
+                <select id="categorySelect" name="category" class="form-select custom-select-native" tabindex="-1" aria-hidden="true" required>
+                  <option value="" disabled selected>Select Committee Category...</option>
+                  <option value="Cabinet">Cabinet</option>
+                  <option value="Aamila Member">Aamila Member</option>
+                  <option value="Shoora Committee">Shoora Committee</option>
+                  <option value="Shoba e Dawah">Shoba e Dawah</option>
+                  <option value="Office IT Staff">Office IT Staff</option>
+                </select>
+              </div>
+              <span class="field-error" id="errorCategory">Please select your committee category.</span>
+            </div>
+
+            <!-- 3. District Dropdown (Shown for Aamila Member & Shoora Committee) -->
+            <div class="form-group" id="groupDistrict" style="display: none;">
+              <label class="form-label" id="labelDistrict" for="districtSelect">
+                <span>District (Andhra Pradesh)<span class="required">*</span></span>
+              </label>
+              <div class="input-container input-with-icon">
+                <svg class="input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <select id="districtSelect" name="district" class="form-select custom-select-native" tabindex="-1" aria-hidden="true">
+                  <option value="" disabled selected>Select District...</option>
+                </select>
+              </div>
+              <span class="field-error" id="errorDistrict">Please select a valid Andhra Pradesh district with available seats.</span>
+            </div>
+
+            <!-- 4. Designation Dropdown -->
+            <div class="form-group" id="groupDesignation">
+              <label class="form-label" id="labelDesignation" for="designationSelect">
+                <span>Designation<span class="required">*</span></span>
+              </label>
+              <div class="input-container input-with-icon">
+                <svg class="input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                </svg>
+                <select id="designationSelect" name="designation" class="form-select custom-select-native" tabindex="-1" aria-hidden="true" required disabled>
+                  <option value="" disabled selected>Select Category First...</option>
+                </select>
+              </div>
+              <span class="field-error" id="errorDesignation">Please select an available designation.</span>
+            </div>
+
+            <!-- Shoora Helper Hint (Shown ONLY when Shoora Committee is selected) -->
+            <div class="form-group col-span-2" id="shooraHelperBox" style="display: none;">
+              <div class="alert-box info" style="margin-top: 0;">
+                <svg fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                </svg>
+                <div>
+                  <strong>Important Note:</strong> If you are already registering under Aamila Member, select <strong>Aamila Member</strong> instead and answer <strong>'Yes'</strong> to the Shoora question.
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Role / Seat & Organization Line Preview Box -->
+            <div class="form-group col-span-2" id="roleStatusContainer" style="display: none;">
+              <div class="district-status-card" style="margin-top: 0;">
+                <div class="district-info-main">
+                  <span class="district-code-badge" id="roleCategoryBadge">ROLE</span>
+                  <div class="district-info-text">
+                    <h4 id="rolePreviewTitle">Selected Designation</h4>
+                    <p id="roleOrgLinePreview">ID Card Line 3: Subai Jamiat Ahle Hadees, Andhra Pradesh</p>
+                  </div>
+                </div>
+                <span class="quota-indicator-pill available" id="roleSeatBadge">Available</span>
+              </div>
+            </div>
+
+            <!-- Conditional Question (Shown ONLY when Aamila Member is selected) -->
+            <div class="form-group col-span-2" id="groupAlsoShoora" style="display: none;">
+              <label class="form-label">
+                <span>Are you a Shoora member too?<span class="required">*</span></span>
+                <span class="optional">Recorded in sheets; no duplicate card generated</span>
+              </label>
+              <div class="radio-pill-group">
+                <div class="radio-card">
+                  <input type="radio" id="shooraYes" name="alsoShooraMember" value="Yes" />
+                  <label for="shooraYes" class="radio-card-label">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                    </svg>
+                    Yes, I am also a Shoora Member
+                  </label>
+                </div>
+                <div class="radio-card">
+                  <input type="radio" id="shooraNo" name="alsoShooraMember" value="No" />
+                  <label for="shooraNo" class="radio-card-label">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                    No
+                  </label>
+                </div>
+              </div>
+              <span class="field-error" id="errorAlsoShoora">Please answer whether you are a Shoora member too.</span>
+            </div>
+
+            <!-- 5. Mobile Number -->
+            <div class="form-group" id="groupMobile">
+              <label class="form-label" for="mobileNumber">
+                <span>Mobile Number<span class="required">*</span></span>
+              </label>
+              <div class="input-container input-with-prefix">
+                <span class="input-prefix">+91</span>
+                <input type="tel" id="mobileNumber" name="mobileNumber" class="form-input" inputmode="numeric" maxlength="10" placeholder="9876543210" required />
+              </div>
+              <span class="field-hint">10-digit Indian mobile number (must be unique per member).</span>
+              <span class="field-error" id="errorMobile">Enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.</span>
+            </div>
+
+            <!-- 6. WhatsApp Number + Same as Mobile Checkbox -->
+            <div class="form-group" id="groupWhatsapp">
+              <label class="form-label" for="whatsappNumber">
+                <span>WhatsApp Number<span class="required">*</span></span>
+                <label class="inline-sync-check" for="sameAsMobile">
+                  <input type="checkbox" id="sameAsMobile" />
+                  <span>Same as Mobile Number</span>
+                </label>
+              </label>
+              <div class="input-container input-with-prefix">
+                <span class="input-prefix">+91</span>
+                <input type="tel" id="whatsappNumber" name="whatsappNumber" class="form-input" inputmode="numeric" maxlength="10" placeholder="9876543210" required />
+              </div>
+              <span class="field-hint">Used for official committee updates &amp; digital ID notifications.</span>
+              <span class="field-error" id="errorWhatsapp">Enter a valid 10-digit Indian WhatsApp number starting with 6, 7, 8, or 9.</span>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ================================================================
+             STEP 2: PASSPORT PHOTO & LIVE ID CARD PREVIEW
+        ================================================================= -->
+        <div class="step-pane" id="stepPane2" data-step="2">
+          <div class="section-header">
+            <div class="section-pretitle">Step 2 of 2</div>
+            <h3 class="section-title">
+              <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              Official Passport Photo &amp; Live ID Card Preview
+            </h3>
+            <p class="section-desc">Upload a studio passport-size photo from your gallery/files, center your face inside the circular frame, and verify all 3 print lines on your ID card.</p>
+          </div>
+
+          <div class="studio-preview-layout">
+
+            <!-- Left Column: Gallery-Only Upload & Interactive Circular Cropper -->
+            <div class="studio-upload-panel">
+              <div class="form-group" id="groupPhoto">
+                <label class="form-label" for="photoInput">
+                  <span>Official Studio Passport Photo (Gallery / Files Only)<span class="required">*</span></span>
+                </label>
+
+                <div class="photo-upload-wrapper" id="photoUploadZone">
+                  <!-- Single Gallery-Only File Input (NO capture="user") -->
+                  <input type="file" id="photoInput" name="photoInput" accept="image/jpeg,image/png" hidden />
+
+                  <div class="gallery-upload-header">
+                    <button type="button" class="custom-file-btn" id="uploadPhotoBtn">
+                      <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                      </svg>
+                      <span id="uploadBtnLabel">Select Passport Photo from Gallery</span>
+                    </button>
+
+                    <div class="photo-filename-tag" id="photoFilenameTag">
+                      <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                      </svg>
+                      <span id="photoFilenameText">Ready</span>
+                      <span class="remove-photo-link" id="removePhotoBtn">(Change)</span>
+                    </div>
+                  </div>
+
+                  <p class="photo-specs-text">
+                    <strong>Strict Requirements:</strong> JPEG or PNG only &bull; Vertical or Square studio portrait (&ge; 350px &times; 350px). Landscape photos &amp; low-res thumbnails are automatically rejected. Images &gt; 800px are smart-resized to 800&times;800px (JPEG 0.90).
+                  </p>
+
+                  <!-- Interactive Circular Framing / Zoom / Pan Studio -->
+                  <div class="circular-cropper-box" id="cropperContainer">
+                    <div class="cropper-stage-wrap">
+                      <div class="cropper-circle-stage" id="cropperStage" title="Drag to pan photo inside circular ID frame">
+                        <canvas id="cropperCanvas" width="220" height="220"></canvas>
+                        <div class="cropper-placeholder" id="cropperPlaceholder">
+                          <svg width="42" height="42" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                          </svg>
+                          <span>Circular Frame Preview</span>
+                        </div>
+                        <div class="cropper-face-guide" id="cropperFaceGuide" aria-hidden="true"></div>
+                      </div>
+                      <span class="cropper-drag-hint" id="cropperDragHint">Select a portrait photo above to adjust framing</span>
+                    </div>
+
+                    <div class="cropper-controls" id="cropperControls" style="display: none;">
+                      <div class="zoom-row">
+                        <span class="zoom-label">Zoom</span>
+                        <button type="button" class="zoom-step-btn" id="btnZoomOut" aria-label="Zoom out">&minus;</button>
+                        <input type="range" id="zoomSlider" min="1" max="2.5" step="0.02" value="1" aria-label="Photo zoom level" />
+                        <button type="button" class="zoom-step-btn" id="btnZoomIn" aria-label="Zoom in">+</button>
+                        <span class="zoom-value-tag" id="zoomValueTag">1.00&times;</span>
+                      </div>
+                      <div class="cropper-meta-row">
+                        <span class="cropper-dim-badge" id="cropperDimBadge">800 &times; 800 px</span>
+                        <button type="button" class="cropper-reset-btn" id="btnResetCrop">Reset Framing</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <span class="field-error" id="errorPhoto">Please upload a valid vertical/square studio passport photo (minimum 350px &times; 350px).</span>
+              </div>
+
+              <!-- Mandatory Confirmation Checkbox -->
+              <div class="agreement-card" id="groupPhotoConfirm">
+                <label class="agreement-checkbox-wrapper">
+                  <input type="checkbox" id="photoConfirmed" name="photoConfirmed" required />
+                  <div class="agreement-text">
+                    <strong>Official Photo Declaration:</strong> I confirm this is a clear, front-facing studio passport photo (not a casual selfie).
+                  </div>
+                </label>
+                <span class="field-error" id="errorPhotoConfirm">You must confirm this is a clear, front-facing studio passport photo.</span>
+              </div>
+            </div>
+
+            <!-- Right Column: Real-Time 56mm x 86mm Conference ID Card Preview -->
+            <div class="live-id-preview-panel">
+              <div class="live-id-panel-header">
+                <span class="live-id-badge-dot"></span>
+                <span>Live 56mm &times; 86mm ID Card Preview</span>
+              </div>
+
+              <div class="id-card-mockup" id="liveIdCardMockup" draggable="false" aria-label="Live Conference ID Card Preview">
+                <div class="id-card-photo-ring">
+                  <img id="idCardPreviewPhoto" alt="ID Card Portrait Preview" draggable="false" style="display: none;" />
+                  <div class="id-card-photo-empty" id="idCardPhotoEmpty">
+                    <svg width="32" height="32" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                    </svg>
+                    <span>PHOTO</span>
+                  </div>
+                </div>
+
+                <!-- Exact Uppercase Print Lines in Cream Middle Band -->
+                <div class="id-card-print-lines">
+                  <div class="id-line-1" id="previewLine1">YOUR FULL NAME</div>
+                  <div class="id-line-2" id="previewLine2">DESIGNATION</div>
+                  <div class="id-line-3" id="previewLine3">SUBAI JAMIAT AHLE HADEES, ANDHRA PRADESH</div>
+                  <div class="id-line-4" id="previewLine4" style="display: none;"></div>
+                </div>
+
+                <!-- Repeating Diagonal Anti-Misuse Watermark Across Full Card -->
+                <div class="id-card-watermark" aria-hidden="true">
+                  <span>PREVIEW ONLY &bull; NOT VALID FOR PRINT &nbsp;&nbsp; PREVIEW ONLY &bull; NOT VALID FOR PRINT</span>
+                  <span>PREVIEW ONLY &bull; NOT VALID FOR PRINT &nbsp;&nbsp; PREVIEW ONLY &bull; NOT VALID FOR PRINT</span>
+                  <span>PREVIEW ONLY &bull; NOT VALID FOR PRINT &nbsp;&nbsp; PREVIEW ONLY &bull; NOT VALID FOR PRINT</span>
+                  <span>PREVIEW ONLY &bull; NOT VALID FOR PRINT &nbsp;&nbsp; PREVIEW ONLY &bull; NOT VALID FOR PRINT</span>
+                  <span>PREVIEW ONLY &bull; NOT VALID FOR PRINT &nbsp;&nbsp; PREVIEW ONLY &bull; NOT VALID FOR PRINT</span>
+                  <span>PREVIEW ONLY &bull; NOT VALID FOR PRINT &nbsp;&nbsp; PREVIEW ONLY &bull; NOT VALID FOR PRINT</span>
+                  <span>PREVIEW ONLY &bull; NOT VALID FOR PRINT &nbsp;&nbsp; PREVIEW ONLY &bull; NOT VALID FOR PRINT</span>
+                  <span>PREVIEW ONLY &bull; NOT VALID FOR PRINT &nbsp;&nbsp; PREVIEW ONLY &bull; NOT VALID FOR PRINT</span>
+                </div>
+              </div>
+
+              <!-- Quick Spelling & Details Check -->
+              <div class="preview-verify-mini">
+                <div class="verify-mini-row">
+                  <span>Category</span>
+                  <strong id="miniVerifyCategory">—</strong>
+                </div>
+                <div class="verify-mini-row" id="miniVerifyDistrictRow" style="display: none;">
+                  <span>District</span>
+                  <strong id="miniVerifyDistrict">—</strong>
+                </div>
+                <div class="verify-mini-row" id="miniVerifyShooraRow" style="display: none;">
+                  <span>Also Shoora Member?</span>
+                  <strong id="miniVerifyShoora">—</strong>
+                </div>
+                <div class="verify-mini-row">
+                  <span>Mobile / WhatsApp</span>
+                  <strong id="miniVerifyContact">—</strong>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Submission Error Message Banner -->
+          <div class="alert-box danger" id="submitErrorBanner" style="display: none; margin-top: 1.25rem;">
+            <svg fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+            </svg>
+            <div id="submitErrorMessage">Error submitting registration. Please try again.</div>
+          </div>
+
+        </div>
+
+        <!-- Card Footer Navigation Buttons -->
+        <div class="card-footer">
+          <button type="button" class="btn btn-secondary" id="btnPrev" style="visibility: hidden;">
+            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+            Back to Details
+          </button>
+
+          <button type="button" class="btn btn-primary" id="btnNext">
+            <span>Continue to Photo &amp; ID Preview</span>
+            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+
+          <button type="submit" class="btn btn-gold" id="btnSubmit" style="display: none;">
+            <span id="btnSubmitSpinner" class="spinner" style="display: none;"></span>
+            <svg id="btnSubmitIcon" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="btnSubmitText">Confirm &amp; Submit ID Registration</span>
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- ================================================================
+         POST-SUBMISSION GREETING & A4 DOWNLOADABLE CONFIRMATION SLIP
+    ================================================================= -->
+    <div class="confirmation-screen" id="confirmationScreen">
+
+      <!-- Warm Greeting Message -->
+      <div class="warm-greeting-card">
+        <div class="greeting-icon-badge">
+          <svg fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+          </svg>
+        </div>
+        <h2 class="greeting-salutation">
+          JazakAllahu Khair, <span id="greetMemberName">COMMITTEE MEMBER</span>!
+        </h2>
+        <p class="greeting-message">
+          Your Organising Committee ID registration for the <strong>2-Day Grand Raah e Rahmat Conference</strong> has been confirmed and securely recorded with your studio portrait.
+        </p>
+        <div class="greeting-reporting-callout">
+          <svg width="18" height="18" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 2a4 4 0 00-4 4v1H5a1 1 0 00-.994.89l-1 9A1 1 0 004 18h12a1 1 0 00.994-1.11l-1-9A1 1 0 0015 7h-1V6a4 4 0 00-4-4zm2 5V6a2 2 0 10-4 0v1h4zm-6 3a1 1 0 112 0 1 1 0 01-2 0zm7-1a1 1 0 100 2 1 1 0 000-2z" clip-rule="evenodd"/>
+          </svg>
+          <span>Assigned Committee ID: <strong id="greetCommitteeId">RR-OC-001</strong></span>
+        </div>
+      </div>
+
+      <!-- Downloadable A4 Confirmation Slip -->
+      <div class="slip-card-wrapper">
+        <div class="registration-slip" id="registrationSlipCard">
+
+          <!-- Slip Header -->
+          <div class="slip-header">
+            <div class="slip-header-brand">
+              <img src="logo.png" alt="Subai Jamiat Ahle Hadees Logo" class="slip-logo" />
+              <div class="slip-title">
+                <div class="slip-org-name">Subai Jamiat Ahle Hadees Andhra Pradesh</div>
+                <h2>2-Day Grand Raah e Rahmat Conference</h2>
+                <p>Organising Committee ID Confirmation Slip &bull; 26th &amp; 27th Dec 2026 &bull; Sitara Grounds, Vijayawada</p>
+              </div>
+            </div>
+            <div class="slip-document-tag">Committee Slip</div>
+          </div>
+
+          <!-- Slip Body -->
+          <div class="slip-body">
+
+            <!-- Reference ID & Status -->
+            <div class="slip-id-banner">
+              <div>
+                <div class="slip-id-title">Official Committee ID</div>
+                <div class="slip-id-val" id="slipCommitteeId">RR-OC-001</div>
+              </div>
+              <div class="slip-status-badge">Confirmed &amp; Verified</div>
+            </div>
+
+            <!-- Profile & Circular Photo Section -->
+            <div class="slip-profile-section">
+              <div class="slip-photo-frame circular-slip-photo">
+                <img id="slipPhotoImg" src="" alt="Committee Member Studio Portrait" />
+              </div>
+
+              <div class="slip-grid">
+                <div class="slip-cell full-width">
+                  <span class="slip-cell-label">ID Card Line 1 &mdash; Full Name (Print)</span>
+                  <span class="slip-cell-val highlight" id="slipFullName">SHAIK ABDUL RAHIM</span>
+                </div>
+                <div class="slip-cell">
+                  <span class="slip-cell-label">ID Card Line 2 &mdash; Designation (Print)</span>
+                  <span class="slip-cell-val" id="slipDesignation">President</span>
+                </div>
+                <div class="slip-cell">
+                  <span class="slip-cell-label">Committee Category</span>
+                  <span class="slip-cell-val" id="slipCategory">Cabinet</span>
+                </div>
+                <div class="slip-cell full-width">
+                  <span class="slip-cell-label">ID Card Organization Line (Print)</span>
+                  <span class="slip-cell-val slip-org-line" id="slipOrgLine">SUBAI JAMIAT AHLE HADEES, ANDHRA PRADESH</span>
+                </div>
+                <div class="slip-cell">
+                  <span class="slip-cell-label">District</span>
+                  <span class="slip-cell-val" id="slipDistrict">—</span>
+                </div>
+                <div class="slip-cell">
+                  <span class="slip-cell-label">Also Shoora Member?</span>
+                  <span class="slip-cell-val" id="slipAlsoShoora">N/A</span>
+                </div>
+                <div class="slip-cell">
+                  <span class="slip-cell-label">Mobile Number</span>
+                  <span class="slip-cell-val" id="slipMobile">+91 9876543210</span>
+                </div>
+                <div class="slip-cell">
+                  <span class="slip-cell-label">WhatsApp Number</span>
+                  <span class="slip-cell-val" id="slipWhatsapp">+91 9876543210</span>
+                </div>
+                <div class="slip-cell full-width">
+                  <span class="slip-cell-label">Submitted Photo File</span>
+                  <span class="slip-cell-val" id="slipPhotoFilename" style="font-size: 0.82rem; color: var(--slate-600);">RR-OC-001_Cabinet_SHAIK_ABDUL_RAHIM.jpg</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Accreditation Callout Ribbon -->
+            <div class="slip-reporting-ribbon">
+              <svg fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/>
+              </svg>
+              <div class="slip-reporting-text">
+                <strong>Conference Venue &amp; Dates:</strong> <strong>26th &amp; 27th December 2026</strong> at <strong>Sitara Grounds, Vidhyadharapuram, Vijayawada</strong>.
+              </div>
+            </div>
+
+            <!-- Verification & Instructions Block -->
+            <div class="slip-verification-block">
+              <div class="slip-instructions">
+                <svg class="slip-callout-icon" width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                </svg>
+                <div class="slip-instructions-content">
+                  <strong>Accreditation Instructions:</strong> Present this confirmation slip along with your original Government Photo ID at the Organising Committee Accreditation Desk to collect your printed 56mm &times; 86mm official ID card.
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Slip Footer -->
+          <div class="slip-footer">
+            <span>Status: <strong>VERIFIED FOR ID PRINTING</strong></span>
+            <span id="slipIssuedDate">Issued: Dec 2026</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="slip-actions-bar">
+        <button type="button" class="btn btn-primary" id="btnDownloadSlipPdf">
+          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Download Confirmation Slip (PDF)
+        </button>
+
+        <button type="button" class="btn btn-secondary" id="btnRegisterAnother">
+          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+          </svg>
+          Register Another Member
+        </button>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- ================================================================
+       MODAL: LIVE COMMITTEE SEAT QUOTAS
+  ================================================================= -->
+  <div class="modal-overlay" id="seatModal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Live Organising Committee Seat Quotas</h3>
+        <button type="button" class="modal-close-btn" id="closeSeatModalBtn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-section-block">
+          <h4 class="modal-subheading">Cabinet (9 Total Seats)</h4>
+          <div class="cabinet-quota-grid" id="modalCabinetList"></div>
+        </div>
+
+        <div class="modal-section-block" style="margin-top: 1.25rem;">
+          <div class="modal-subheading-row">
+            <h4 class="modal-subheading" style="margin-bottom: 0;">District Seats &mdash; Aamila (3/District) &amp; Shoora (5/District)</h4>
+          </div>
+          <div class="district-search-bar" style="margin-top: 0.65rem;">
+            <div class="input-container input-with-icon">
+              <svg class="input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <input type="text" id="districtSearchInput" class="form-input" placeholder="Search 23 Andhra Pradesh districts..." />
+            </div>
+          </div>
+          <div class="district-quota-list" id="modalDistrictList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Balanced 3-Column Footer -->
+  <footer class="footer-wrapper">
+    <div class="footer-container">
+      <div class="footer-grid">
+
+        <!-- Left Column: Organization Globe Logo -->
+        <div class="footer-col-left">
+          <img src="logo.png" alt="Subai Jamiat Ahle Hadees Andhra Pradesh Logo" class="footer-logo" />
+        </div>
+
+        <!-- Center Column: Arabic Calligraphy Wordmark & Conference Text -->
+        <div class="footer-col-center">
+          <img src="calligraphy-wordmark.png" alt="Subai Jamiat Ahle Hadees Arabic Calligraphy" class="footer-calligraphy" />
+          <h3 class="footer-org-name">SUBAI JAMIAT AHLE HADEES ANDHRA PRADESH</h3>
+          <h4 class="footer-event-title">2-Day Grand Raah e Rahmat Conference</h4>
+          <p class="footer-dates-line">
+            Conference Dates: <strong>26th &amp; 27th of December 2026</strong>
+          </p>
+          <p class="footer-venue-line">
+            Venue: <strong>Sitara Grounds, Vidhyadharapuram, Vijayawada</strong>
+          </p>
+          <p class="footer-reporting-line">
+            Accreditation: <strong>Official Organising Committee ID Portal</strong>
+          </p>
+        </div>
+
+        <!-- Right Column: Embedded Venue Map -->
+        <div class="footer-col-right">
+          <div class="footer-map-card">
+            <iframe src="https://www.google.com/maps/embed?pb=!3m2!1sen!2sin!4v1795432600656!5m2!1sen!2sin!6m8!1m7!1srdcCPNLEH3lEx8Qa6Cd0-Q!2m2!1d16.53470676691657!2d80.60384908129977!3f192.9164943288044!4f0.38847075460734004!5f0.7820865974627469" width="100%" height="135" style="border:0; display:block;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" title="Sitara Grounds Vijayawada Location"></iframe>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom Copyright Row -->
+      <div class="footer-bottom-row">
+        <p class="footer-copyright">
+          &copy; 2026 Subai Jamiat Ahle Hadees Andhra Pradesh. All rights reserved. <span class="copyright-sep">|</span> <a href="https://www.linkedin.com/in/abd-al-haseeb" target="_blank" rel="noopener noreferrer" class="designer-link">Designer - Abdul Haseeb Al - Oomeri</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Main JavaScript File -->
+  <script src="app.js"></script>
+</body>
+</html>
