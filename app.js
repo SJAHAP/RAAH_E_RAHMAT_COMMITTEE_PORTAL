@@ -1346,45 +1346,27 @@
     // 1. Draw to interactive 220x220 stage canvas
     var stageSize = cropperCanvas.width;
     var ctx = cropperCanvas.getContext("2d");
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, stageSize, stageSize);
     ctx.drawImage(sourceImage, rect.sx, rect.sy, rect.cropSide, rect.cropSide, 0, 0, stageSize, stageSize);
 
-    // 2. Build final export JPEG (smart resize rules):
-    //    - If <= 800px on both sides and default zoom/pan (1x, 0, 0): preserve original dimensions!
-    //    - Otherwise: cap/resize to 800 x 800 px (or <= 800px square if source < 800px) at JPEG quality 0.90
-    var isDefaultFraming = (Math.abs(cropState.zoom - 1) < 0.005) &&
-                           (Math.abs(cropState.panX) < 0.005) &&
-                           (Math.abs(cropState.panY) < 0.005);
-
-    var outW, outH, drawSx, drawSy, drawSw, drawSh;
-
-    if (sw <= 800 && sh <= 800 && isDefaultFraming) {
-      outW = sw;
-      outH = sh;
-      drawSx = 0;
-      drawSy = 0;
-      drawSw = sw;
-      drawSh = sh;
-    } else {
-      var targetSide = (sw > 800 || sh > 800) ? 800 : Math.min(800, Math.round(rect.cropSide));
-      outW = targetSide;
-      outH = targetSide;
-      drawSx = rect.sx;
-      drawSy = rect.sy;
-      drawSw = rect.cropSide;
-      drawSh = rect.cropSide;
-    }
+    // 2. Export cropped portrait at 1200 x 1200 px (0.95 JPEG quality)
+    var outW = 1200;
+    var outH = 1200;
 
     var exportCanvas = document.createElement("canvas");
     exportCanvas.width = outW;
     exportCanvas.height = outH;
     var eCtx = exportCanvas.getContext("2d");
+    eCtx.imageSmoothingEnabled = true;
+    eCtx.imageSmoothingQuality = "high";
     eCtx.fillStyle = "#ffffff";
     eCtx.fillRect(0, 0, outW, outH);
-    eCtx.drawImage(sourceImage, drawSx, drawSy, drawSw, drawSh, 0, 0, outW, outH);
+    eCtx.drawImage(sourceImage, rect.sx, rect.sy, rect.cropSide, rect.cropSide, 0, 0, outW, outH);
 
-    exportPhotoBase64 = exportCanvas.toDataURL("image/jpeg", 0.90);
+    exportPhotoBase64 = exportCanvas.toDataURL("image/jpeg", 0.95);
 
     // Compute approximate file size in KB
     var commaIdx = exportPhotoBase64.indexOf(",");
@@ -1706,8 +1688,8 @@
   }
 
   /**
-   * Render hidden full-resolution 300 DPI print-ready ID card (661 x 1016 px, exact 56mm x 86mm ratio)
-   * Composites id-card-template.png, circular cropped portrait, and uppercase text lines (including 2-line Org layout) with NO watermark.
+   * Render hidden full-resolution 600 DPI print-ready ID card (1323 x 2031 px, exact 56mm x 86mm ratio)
+   * Composites id-card-template.png, circular cropped portrait, and uppercase text lines (2x scaled vs 300 DPI) with NO watermark.
    */
   async function renderPrintReadyCardBase64(fullNamePrint, designationPrint, orgInfo) {
     if (document.fonts && document.fonts.ready) {
@@ -1716,12 +1698,14 @@
 
     var templateImg = await loadIdCardTemplateImage();
 
-    var W = 661;
-    var H = 1016;
+    var W = 1323;
+    var H = 2031;
     var canvas = document.createElement("canvas");
     canvas.width = W;
     canvas.height = H;
     var ctx = canvas.getContext("2d");
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
 
     // 1. Draw template background
     ctx.drawImage(templateImg, 0, 0, W, H);
@@ -1743,6 +1727,8 @@
       ctx.closePath();
       ctx.clip();
 
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(cx - circleRadius, cy - circleRadius, circleDiameter, circleDiameter);
       ctx.drawImage(
@@ -1759,21 +1745,21 @@
       ctx.restore();
     }
 
-    // 3. Draw uppercase text lines centered in the cream middle band (no watermark)
+    // 3. Draw uppercase text lines centered in the cream middle band (2x 300 DPI sizes, no watermark)
     var maxTextWidth = W * 0.86;
     var hasLine4 = !!(orgInfo && orgInfo.line4);
-    var line1Layout = layoutCanvasTextBlock(ctx, fullNamePrint, maxTextWidth, "800", hasLine4 ? 32 : 34, 22, true);
-    var line2Layout = layoutCanvasTextBlock(ctx, designationPrint, maxTextWidth, "800", hasLine4 ? 24 : 26, 18, false);
-    var line3Layout = layoutCanvasTextBlock(ctx, orgInfo ? orgInfo.line3 : STATE_ORG_LINE, maxTextWidth, "700", hasLine4 ? 19 : 21, 14, !hasLine4);
-    var line4Layout = hasLine4 ? layoutCanvasTextBlock(ctx, orgInfo.line4, maxTextWidth, "800", 20, 15, false) : null;
+    var line1Layout = layoutCanvasTextBlock(ctx, fullNamePrint, maxTextWidth, "800", hasLine4 ? 64 : 68, 44, true);
+    var line2Layout = layoutCanvasTextBlock(ctx, designationPrint, maxTextWidth, "800", hasLine4 ? 48 : 52, 36, false);
+    var line3Layout = layoutCanvasTextBlock(ctx, orgInfo ? orgInfo.line3 : STATE_ORG_LINE, maxTextWidth, "700", hasLine4 ? 38 : 42, 28, !hasLine4);
+    var line4Layout = hasLine4 ? layoutCanvasTextBlock(ctx, orgInfo.line4, maxTextWidth, "800", 40, 30, false) : null;
 
     var line1Step = Math.round(line1Layout.size * 1.12);
     var line2Step = Math.round(line2Layout.size * 1.12);
     var line3Step = Math.round(line3Layout.size * 1.15);
     var line4Step = line4Layout ? Math.round(line4Layout.size * 1.15) : 0;
-    var gap12 = hasLine4 ? 8 : 10;
-    var gap23 = hasLine4 ? 7 : 8;
-    var gap34 = hasLine4 ? 4 : 0;
+    var gap12 = hasLine4 ? 16 : 20;
+    var gap23 = hasLine4 ? 14 : 16;
+    var gap34 = hasLine4 ? 8 : 0;
 
     var totalHeight = (line1Layout.lines.length * line1Step) + gap12 +
                       (line2Layout.lines.length * line2Step) + gap23 +
