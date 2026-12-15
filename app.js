@@ -993,22 +993,14 @@
       }
     });
 
-    // Auto-uppercase Full Name while preserving cursor position
+    // Live preview & validation without mutating fullNameInput.value during typing
     fullNameInput.addEventListener("input", function () {
-      var start = this.selectionStart;
-      var end = this.selectionEnd;
-      var upper = this.value.toUpperCase();
-      if (this.value !== upper) {
-        this.value = upper;
-        try { this.setSelectionRange(start, end); } catch (err) {}
-      }
       if (document.getElementById("groupFullName").classList.contains("has-error")) {
         validateField("fullName");
       }
       updateLiveIdCardPreview();
     });
     fullNameInput.addEventListener("blur", function () {
-      this.value = this.value.replace(/\s+/g, " ").trim().toUpperCase();
       validateField("fullName");
       updateLiveIdCardPreview();
     });

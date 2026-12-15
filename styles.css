@@ -699,6 +699,7 @@ body:has(#confirmationScreen.active) .main-content,
   outline: none;
 }
 
+#fullName,
 .uppercase-input {
   text-transform: uppercase;
   font-weight: 700;
@@ -1491,9 +1492,9 @@ body:has(#confirmationScreen.active) .main-content,
 }
 
 .id-card-mockup {
-  width: 100%;
-  max-width: 240px;
-  aspect-ratio: 56 / 86;
+  width: 240px;
+  height: 368.57px;
+  flex-shrink: 0;
   background-color: #f6f3e9;
   background-image: url("id-card-template.png");
   background-size: 100% 100%;
@@ -1503,7 +1504,6 @@ body:has(#confirmationScreen.active) .main-content,
   box-shadow: 0 16px 32px rgba(5, 42, 71, 0.22), 0 0 0 1px rgba(188, 121, 46, 0.35);
   overflow: hidden;
   position: relative;
-  container-type: inline-size;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -1527,11 +1527,11 @@ body:has(#confirmationScreen.active) .main-content,
   left: 49.92%;
   top: 29.96%;
   width: 36.9%;
-  aspect-ratio: 1 / 1;
+  height: 24.02%;
   transform: translateX(-50%);
   border-radius: 50%;
   overflow: hidden;
-  background: #ffffff;
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1563,7 +1563,7 @@ body:has(#confirmationScreen.active) .main-content,
 }
 
 .id-card-watermark span {
-  font-size: clamp(0.54rem, 4.1cqi, 0.68rem);
+  font-size: 10px;
   font-weight: 900;
   letter-spacing: 0.13em;
   color: rgba(5, 42, 71, 0.27);
@@ -1578,7 +1578,7 @@ body:has(#confirmationScreen.active) .main-content,
   align-items: center;
   justify-content: center;
   color: var(--slate-400);
-  font-size: 0.62rem;
+  font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.06em;
 }
@@ -1594,7 +1594,7 @@ body:has(#confirmationScreen.active) .main-content,
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1.8%;
+  gap: 2px;
   text-align: center;
   overflow: hidden;
   z-index: 2;
@@ -1602,40 +1602,40 @@ body:has(#confirmationScreen.active) .main-content,
 }
 
 .id-line-1 {
-  font-size: clamp(0.68rem, 4.9cqi, 0.92rem);
+  font-size: 12.5px;
   font-weight: 800;
   color: #052a47;
   text-transform: uppercase;
-  line-height: 1.12;
+  line-height: 1.14;
   letter-spacing: 0.03em;
   word-break: break-word;
 }
 
 .id-line-2 {
-  font-size: clamp(0.58rem, 3.85cqi, 0.76rem);
+  font-size: 10px;
   font-weight: 800;
   color: #b4691e;
   text-transform: uppercase;
-  line-height: 1.12;
+  line-height: 1.14;
   letter-spacing: 0.04em;
 }
 
 .id-line-3 {
-  font-size: clamp(0.48rem, 3.05cqi, 0.62rem);
+  font-size: 8px;
   font-weight: 700;
   color: #052a47;
   text-transform: uppercase;
-  line-height: 1.14;
+  line-height: 1.15;
   letter-spacing: 0.02em;
   word-break: break-word;
 }
 
 .id-line-4 {
-  font-size: clamp(0.48rem, 3.1cqi, 0.64rem);
+  font-size: 8.5px;
   font-weight: 800;
   color: #052a47;
   text-transform: uppercase;
-  line-height: 1.14;
+  line-height: 1.15;
   letter-spacing: 0.03em;
   word-break: break-word;
 }
