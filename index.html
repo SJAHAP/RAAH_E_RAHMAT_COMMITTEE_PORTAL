@@ -32,7 +32,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
   <!-- Main Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
 
@@ -48,7 +48,7 @@
       </a>
 
       <div class="header-actions">
-        <button type="button" class="pill-btn" id="openSeatModalBtn" title="View live seat availability across Cabinet, Districts, and Committees">
+        <button type="button" class="pill-btn" id="openSeatModalBtn" title="View live seat availability across the 169-member Organising Committee Roster">
           <span class="pulse-dot"></span>
           <span>Live Seat Quotas</span>
         </button>
@@ -77,8 +77,8 @@
           <strong>Subai Jamiat Ahle Hadees AP</strong>
         </div>
         <div class="stat-item">
-          <span>AP Districts Covered:</span>
-          <strong>23 Districts</strong>
+          <span>Approved Roster:</span>
+          <strong>169 State-Level Seats</strong>
         </div>
         <div class="stat-item">
           <span>Total Registered:</span>
@@ -133,28 +133,12 @@
               </svg>
               Member Details &amp; Committee Role
             </h3>
-            <p class="section-desc">Enter your full name as per Government ID, select your committee category and designation, and provide contact numbers.</p>
+            <p class="section-desc">Select your committee category, designation, and approved roster name, then verify your mobile &amp; WhatsApp numbers.</p>
           </div>
 
           <div class="form-grid two-cols">
 
-            <!-- 1. Full Name (as per Government ID) -->
-            <div class="form-group col-span-2" id="groupFullName">
-              <label class="form-label" for="fullName">
-                <span>Full Name (as per Government ID)<span class="required">*</span></span>
-                <span class="label-badge-upper">Auto-UPPERCASE on ID Card</span>
-              </label>
-              <div class="input-container input-with-icon">
-                <svg class="input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                </svg>
-                <input type="text" id="fullName" name="fullName" class="form-input uppercase-input" placeholder="E.G. SHAIK ABDUL RAHIM" autocomplete="name" required />
-              </div>
-              <span class="field-hint">Printed in UPPERCASE as Line 1 on your official ID card.</span>
-              <span class="field-error" id="errorFullName">Please enter your full name as per Government ID (at least 2 characters).</span>
-            </div>
-
-            <!-- 2. Committee Category -->
+            <!-- 1. Committee Category -->
             <div class="form-group" id="groupCategory">
               <label class="form-label" id="labelCategory" for="categorySelect">
                 <span>Committee Category<span class="required">*</span></span>
@@ -168,31 +152,13 @@
                   <option value="Cabinet">Cabinet</option>
                   <option value="Aamila Member">Aamila Member</option>
                   <option value="Shoora Committee">Shoora Committee</option>
-                  <option value="Shoba e Dawah">Shoba e Dawah</option>
                   <option value="Office IT Staff">Office IT Staff</option>
                 </select>
               </div>
               <span class="field-error" id="errorCategory">Please select your committee category.</span>
             </div>
 
-            <!-- 3. District Dropdown (Shown for Aamila Member & Shoora Committee) -->
-            <div class="form-group" id="groupDistrict" style="display: none;">
-              <label class="form-label" id="labelDistrict" for="districtSelect">
-                <span>District (Andhra Pradesh)<span class="required">*</span></span>
-              </label>
-              <div class="input-container input-with-icon">
-                <svg class="input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-                <select id="districtSelect" name="district" class="form-select custom-select-native" tabindex="-1" aria-hidden="true">
-                  <option value="" disabled selected>Select District...</option>
-                </select>
-              </div>
-              <span class="field-error" id="errorDistrict">Please select a valid Andhra Pradesh district with available seats.</span>
-            </div>
-
-            <!-- 4. Designation Dropdown -->
+            <!-- 2. Designation Dropdown -->
             <div class="form-group" id="groupDesignation">
               <label class="form-label" id="labelDesignation" for="designationSelect">
                 <span>Designation<span class="required">*</span></span>
@@ -208,16 +174,22 @@
               <span class="field-error" id="errorDesignation">Please select an available designation.</span>
             </div>
 
-            <!-- Shoora Helper Hint (Shown ONLY when Shoora Committee is selected) -->
-            <div class="form-group col-span-2" id="shooraHelperBox" style="display: none;">
-              <div class="alert-box info" style="margin-top: 0;">
-                <svg fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+            <!-- 3. Full Name (Searchable Approved Roster Dropdown) -->
+            <div class="form-group col-span-2" id="groupFullName">
+              <label class="form-label" id="labelFullName" for="fullNameSelect">
+                <span>Full Name (Approved Roster)<span class="required">*</span></span>
+                <span class="label-badge-upper">Auto-UPPERCASE on ID Card</span>
+              </label>
+              <div class="input-container input-with-icon">
+                <svg class="input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                 </svg>
-                <div>
-                  <strong>Important Note:</strong> If you are already registering under Aamila Member, select <strong>Aamila Member</strong> instead and answer <strong>'Yes'</strong> to the Shoora question.
-                </div>
+                <select id="fullNameSelect" name="fullNameSelect" class="form-select custom-select-native" data-searchable="true" tabindex="-1" aria-hidden="true" required disabled>
+                  <option value="" disabled selected>Select Designation First...</option>
+                </select>
               </div>
+              <span class="field-hint">Search and select your approved name. Already registered entries are disabled. Printed in UPPERCASE as Line 1 on your official ID card.</span>
+              <span class="field-error" id="errorFullName">Please select your approved member name from the roster.</span>
             </div>
 
             <!-- Live Role / Seat & Organization Line Preview Box -->
@@ -227,40 +199,11 @@
                   <span class="district-code-badge" id="roleCategoryBadge">ROLE</span>
                   <div class="district-info-text">
                     <h4 id="rolePreviewTitle">Selected Designation</h4>
-                    <p id="roleOrgLinePreview">ID Card Line 3: Subai Jamiat Ahle Hadees, Andhra Pradesh</p>
+                    <p id="roleOrgLinePreview">ID Card Line 3: SUBAI JAMIAT AHLE HADEES, ANDHRA PRADESH</p>
                   </div>
                 </div>
                 <span class="quota-indicator-pill available" id="roleSeatBadge">Available</span>
               </div>
-            </div>
-
-            <!-- Conditional Question (Shown ONLY when Aamila Member is selected) -->
-            <div class="form-group col-span-2" id="groupAlsoShoora" style="display: none;">
-              <label class="form-label">
-                <span>Are you a Shoora member too?<span class="required">*</span></span>
-                <span class="optional">Recorded in sheets; no duplicate card generated</span>
-              </label>
-              <div class="radio-pill-group">
-                <div class="radio-card">
-                  <input type="radio" id="shooraYes" name="alsoShooraMember" value="Yes" />
-                  <label for="shooraYes" class="radio-card-label">
-                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
-                    </svg>
-                    Yes, I am also a Shoora Member
-                  </label>
-                </div>
-                <div class="radio-card">
-                  <input type="radio" id="shooraNo" name="alsoShooraMember" value="No" />
-                  <label for="shooraNo" class="radio-card-label">
-                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                    No
-                  </label>
-                </div>
-              </div>
-              <span class="field-error" id="errorAlsoShoora">Please answer whether you are a Shoora member too.</span>
             </div>
 
             <!-- 5. Mobile Number -->
@@ -411,10 +354,9 @@
 
                 <!-- Exact Uppercase Print Lines in Cream Middle Band -->
                 <div class="id-card-print-lines">
-                  <div class="id-line-1" id="previewLine1">YOUR FULL NAME</div>
+                  <div class="id-line-1" id="previewLine1">APPROVED FULL NAME</div>
                   <div class="id-line-2" id="previewLine2">DESIGNATION</div>
                   <div class="id-line-3" id="previewLine3">SUBAI JAMIAT AHLE HADEES, ANDHRA PRADESH</div>
-                  <div class="id-line-4" id="previewLine4" style="display: none;"></div>
                 </div>
 
                 <!-- Repeating Diagonal Anti-Misuse Watermark Across Full Card -->
@@ -436,13 +378,9 @@
                   <span>Category</span>
                   <strong id="miniVerifyCategory">—</strong>
                 </div>
-                <div class="verify-mini-row" id="miniVerifyDistrictRow" style="display: none;">
-                  <span>District</span>
-                  <strong id="miniVerifyDistrict">—</strong>
-                </div>
-                <div class="verify-mini-row" id="miniVerifyShooraRow" style="display: none;">
-                  <span>Also Shoora Member?</span>
-                  <strong id="miniVerifyShoora">—</strong>
+                <div class="verify-mini-row">
+                  <span>Designation</span>
+                  <strong id="miniVerifyDesignation">—</strong>
                 </div>
                 <div class="verify-mini-row">
                   <span>Mobile / WhatsApp</span>
@@ -570,14 +508,6 @@
                   <span class="slip-cell-val slip-org-line" id="slipOrgLine">SUBAI JAMIAT AHLE HADEES, ANDHRA PRADESH</span>
                 </div>
                 <div class="slip-cell">
-                  <span class="slip-cell-label">District</span>
-                  <span class="slip-cell-val" id="slipDistrict">—</span>
-                </div>
-                <div class="slip-cell">
-                  <span class="slip-cell-label">Also Shoora Member?</span>
-                  <span class="slip-cell-val" id="slipAlsoShoora">N/A</span>
-                </div>
-                <div class="slip-cell">
                   <span class="slip-cell-label">Mobile Number</span>
                   <span class="slip-cell-val" id="slipMobile">+91 9876543210</span>
                 </div>
@@ -656,25 +586,20 @@
         <button type="button" class="modal-close-btn" id="closeSeatModalBtn" aria-label="Close modal">&times;</button>
       </div>
       <div class="modal-body">
-        <div class="modal-section-block">
-          <h4 class="modal-subheading">Cabinet (9 Total Seats)</h4>
-          <div class="cabinet-quota-grid" id="modalCabinetList"></div>
+        <div class="modal-section-block" id="modalRosterOverview">
+          <div class="district-status-card" style="margin-top: 0; margin-bottom: 1rem;">
+            <div class="district-info-main">
+              <span class="district-code-badge">STATE</span>
+              <div class="district-info-text">
+                <h4>Approved Organising Committee Roster</h4>
+                <p id="modalSummarySubtitle">Live seat availability across 169 state-level appointments</p>
+              </div>
+            </div>
+            <span class="quota-indicator-pill available" id="modalOverallPill">169 Remaining</span>
+          </div>
         </div>
 
-        <div class="modal-section-block" style="margin-top: 1.25rem;">
-          <div class="modal-subheading-row">
-            <h4 class="modal-subheading" style="margin-bottom: 0;">District Seats &mdash; Aamila (3/District) &amp; Shoora (5/District)</h4>
-          </div>
-          <div class="district-search-bar" style="margin-top: 0.65rem;">
-            <div class="input-container input-with-icon">
-              <svg class="input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-              <input type="text" id="districtSearchInput" class="form-input" placeholder="Search 23 AP districts..." />
-            </div>
-          </div>
-          <div class="district-quota-list" id="modalDistrictList"></div>
-        </div>
+        <div id="modalCategoryBreakdown"></div>
       </div>
     </div>
   </div>
@@ -724,6 +649,6 @@
   </footer>
 
   <!-- Main JavaScript File -->
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

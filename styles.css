@@ -900,11 +900,72 @@ body:has(#confirmationScreen.active) .main-content,
   border-radius: var(--radius-lg);
   box-shadow: 0 18px 36px -8px rgba(2, 44, 34, 0.22), 0 6px 14px -4px rgba(217, 119, 6, 0.18);
   padding: 0.45rem;
-  max-height: 272px;
+  max-height: 290px;
   overflow-y: auto;
   display: none;
   scrollbar-width: thin;
   scrollbar-color: var(--primary-600) var(--slate-100);
+}
+
+.custom-select-search-wrap {
+  position: sticky;
+  top: -0.45rem;
+  z-index: 3;
+  background: #ffffff;
+  padding: 0.35rem 0.15rem 0.45rem;
+  margin-bottom: 0.3rem;
+  border-bottom: 1px solid var(--slate-100);
+}
+
+.custom-select-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.custom-select-search-icon {
+  position: absolute;
+  left: 0.7rem;
+  width: 15px;
+  height: 15px;
+  color: var(--slate-400);
+  pointer-events: none;
+}
+
+.custom-select-search {
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem 0.75rem 0.5rem 2.15rem;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--slate-900) !important;
+  background-color: var(--slate-50) !important;
+  color-scheme: light only !important;
+  border: 1.5px solid var(--slate-200);
+  border-radius: var(--radius-md);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+@media (min-width: 640px) {
+  .custom-select-search {
+    font-size: 0.86rem;
+  }
+}
+
+.custom-select-search:focus {
+  background-color: #ffffff !important;
+  border-color: var(--primary-700);
+  box-shadow: 0 0 0 3px rgba(6, 95, 70, 0.12);
+}
+
+.custom-select-empty {
+  padding: 0.85rem 0.75rem;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--slate-500);
 }
 
 .custom-select-wrapper.open .custom-select-menu {
@@ -1006,7 +1067,8 @@ body:has(#confirmationScreen.active) .main-content,
   color: var(--primary-800);
 }
 
-.custom-option-badge.full {
+.custom-option-badge.full,
+.custom-option-badge.registered {
   background-color: var(--danger-100);
   color: var(--danger-700);
 }
@@ -1656,16 +1718,6 @@ body:has(#confirmationScreen.active) .main-content,
   word-break: break-word;
 }
 
-.id-line-4 {
-  font-size: 8.5px;
-  font-weight: 800;
-  color: #052a47;
-  text-transform: uppercase;
-  line-height: 1.15;
-  letter-spacing: 0.03em;
-  word-break: break-word;
-}
-
 .slip-org-line {
   white-space: pre-line;
   line-height: 1.35;
@@ -2222,31 +2274,36 @@ body:has(#confirmationScreen.active) .main-content,
   margin-bottom: 0.65rem;
 }
 
+.modal-category-block {
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--slate-200);
+  background-color: var(--slate-50);
+  margin-bottom: 0.95rem;
+}
+
+.modal-category-block:last-child {
+  margin-bottom: 0;
+}
+
+.modal-category-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.7rem;
+}
+
 .cabinet-quota-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
   gap: 0.6rem;
 }
 
-.district-search-bar {
-  margin-bottom: 0.85rem;
-}
-
-.district-quota-list {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.65rem;
-}
-
-@media (min-width: 540px) {
-  .district-quota-list {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
 .district-row-card {
-  padding: 0.75rem 0.9rem;
-  background-color: var(--slate-50);
+  padding: 0.7rem 0.85rem;
+  background-color: #ffffff;
   border: 1px solid var(--slate-200);
   border-radius: var(--radius-md);
   display: flex;
@@ -2261,11 +2318,6 @@ body:has(#confirmationScreen.active) .main-content,
   flex: 1 1 130px;
 }
 
-.district-row-card.host-district-card {
-  background: linear-gradient(135deg, rgba(254, 243, 199, 0.4) 0%, #ffffff 100%);
-  border: 1.5px solid var(--gold-400);
-}
-
 .district-row-name {
   font-size: 0.84rem;
   font-weight: 700;
@@ -2276,20 +2328,6 @@ body:has(#confirmationScreen.active) .main-content,
   font-size: 0.7rem;
   color: var(--slate-500);
   font-weight: 600;
-}
-
-.host-pill-badge {
-  display: inline-block;
-  background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
-  color: #ffffff;
-  font-size: 0.62rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 0.12rem 0.45rem;
-  border-radius: var(--radius-sm);
-  margin-left: 0.35rem;
-  vertical-align: middle;
 }
 
 /* ============================================================================

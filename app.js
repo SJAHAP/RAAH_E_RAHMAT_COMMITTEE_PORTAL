@@ -3,15 +3,12 @@
  * 2-DAY GRAND RAAH E RAHMAT CONFERENCE - ORGANISING COMMITTEE ID PORTAL
  * ============================================================================
  * Features:
- *   - Live Seat Quotas via Google Apps Script getLiveSeatCounts() (doGet)
- *   - 2-Step Guided Workflow (Details & Category -> Passport Photo & Live ID Preview)
- *   - 23 Andhra Pradesh Districts in alphabetical order (Vijayawada City)
- *   - Strict Category, Designation, District & Conditional Shoora Rules
+ *   - State-Level 169-Member Approved Roster (approved_roster.json + Live Sync)
+ *   - Cascading Custom Dropdowns (Category -> Designation -> Searchable Member)
+ *   - Automatic (Already Registered) Disabling & Roster Phone Pre-fill
  *   - Gallery-Only Studio Passport Photo Upload (NO capture="user")
- *   - Aspect Ratio (> 1.05x landscape rejected) & Resolution (>= 350px) Validation
  *   - Interactive Circular Framing / Zoom / Pan Preview matching 56mm x 86mm Card
- *   - Smart Canvas Resizing (> 800px -> 800x800px JPEG 0.90; <= 800px preserved)
- *   - Real-Time 3-Line Conference ID Card Preview
+ *   - 600 DPI (1323 x 2031 px) Print-Ready ID Card Canvas Export
  *   - Post-Submission Confirmation & A4 Downloadable PDF Slip (html2pdf.js)
  * ============================================================================
  */
@@ -19,83 +16,35 @@
 (function () {
   "use strict";
 
-  // Replace with your deployed Google Apps Script Web App exec URL after deploying Code.gs
+  // Live Google Apps Script Web App exec URL
   var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz6hy54L9IZq-LqFbZR4gXw0OlxgU1dzwmMY8qQf3jxoxy7I9hoXRfHhvzqYPaFY8fq/exec";
 
   var STATE_ORG_LINE = "SUBAI JAMIAT AHLE HADEES, ANDHRA PRADESH";
 
-  // All 23 Andhra Pradesh districts in strict alphabetical order (NTR replaced with Vijayawada City)
-  var AP_DISTRICTS = [
-    "Ananthapuramu",
-    "Annamayya",
-    "Bapatla",
-    "Chittoor",
-    "Dr. B.R. Ambedkar Konaseema",
-    "East Godavari",
-    "Eluru",
-    "Guntur",
-    "Kakinada",
-    "Krishna",
-    "Kurnool",
-    "Nandyal",
-    "Palnadu",
-    "Prakasam",
-    "Sri Potti Sriramulu Nellore",
-    "Sri Sathya Sai",
-    "Srikakulam",
-    "Tirupati",
-    "Vijayawada City",
-    "Visakhapatnam",
-    "Vizianagaram",
-    "West Godavari",
-    "YSR Kadapa"
+  var CATEGORY_ORDER = [
+    "Cabinet",
+    "Aamila Member",
+    "Shoora Committee",
+    "Office IT Staff"
   ];
 
-  var CATEGORY_RULES = {
-    "Cabinet": {
-      requiresDistrict: false,
-      designations: [
-        { name: "President", cap: 1 },
-        { name: "Secretary", cap: 1 },
-        { name: "Treasurer", cap: 1 },
-        { name: "Vice-President", cap: 3 },
-        { name: "Joint Secretary", cap: 3 }
-      ]
-    },
-    "Aamila Member": {
-      requiresDistrict: true,
-      designations: [
-        { name: "President", cap: 1 },
-        { name: "Secretary", cap: 1 },
-        { name: "Treasurer", cap: 1 }
-      ]
-    },
-    "Shoora Committee": {
-      requiresDistrict: true,
-      designations: [
-        { name: "Shoora Member", cap: 5 }
-      ]
-    },
-    "Shoba e Dawah": {
-      requiresDistrict: false,
-      designations: [
-        { name: "Da'ee", cap: null }
-      ]
-    },
-    "Office IT Staff": {
-      requiresDistrict: false,
-      designations: [
-        { name: "Office Secretary", cap: null },
-        { name: "IT Support Specialist", cap: null },
-        { name: "Office Support Assistant", cap: null }
-      ]
-    }
+  var DESIGNATION_ORDER = {
+    "Cabinet": ["President", "General Secretary", "Treasurer", "Vice-President", "Joint Secretary"],
+    "Aamila Member": ["Aamila Member"],
+    "Shoora Committee": ["Shoora Member"],
+    "Office IT Staff": ["Office Secretary", "IT Support Specialist", "Education Wing Support"]
   };
 
   // Application State
   var currentStep = 1;
   var totalSteps = 2;
-  var liveSeats = null;
+  var rosterList = [];
+  var liveSummary = null;
+  var totalSeats = 169;
+  var totalRegistered = 0;
+  var totalRemaining = 169;
+  var selectedMember = null;
+  var lastPrefilledPhone = "";
   var localMockMobiles = {};
   var localMockSequence = 0;
   var currentCommitteeId = "";
@@ -137,13 +86,9 @@
   var submitErrorMessage = document.getElementById("submitErrorMessage");
 
   // Step 1 Inputs
-  var fullNameInput = document.getElementById("fullName");
   var categorySelect = document.getElementById("categorySelect");
-  var groupDistrict = document.getElementById("groupDistrict");
-  var districtSelect = document.getElementById("districtSelect");
   var designationSelect = document.getElementById("designationSelect");
-  var shooraHelperBox = document.getElementById("shooraHelperBox");
-  var groupAlsoShoora = document.getElementById("groupAlsoShoora");
+  var fullNameSelect = document.getElementById("fullNameSelect");
   var roleStatusContainer = document.getElementById("roleStatusContainer");
   var roleCategoryBadge = document.getElementById("roleCategoryBadge");
   var rolePreviewTitle = document.getElementById("rolePreviewTitle");
@@ -183,12 +128,8 @@
   var previewLine1 = document.getElementById("previewLine1");
   var previewLine2 = document.getElementById("previewLine2");
   var previewLine3 = document.getElementById("previewLine3");
-  var previewLine4 = document.getElementById("previewLine4");
   var miniVerifyCategory = document.getElementById("miniVerifyCategory");
-  var miniVerifyDistrictRow = document.getElementById("miniVerifyDistrictRow");
-  var miniVerifyDistrict = document.getElementById("miniVerifyDistrict");
-  var miniVerifyShooraRow = document.getElementById("miniVerifyShooraRow");
-  var miniVerifyShoora = document.getElementById("miniVerifyShoora");
+  var miniVerifyDesignation = document.getElementById("miniVerifyDesignation");
   var miniVerifyContact = document.getElementById("miniVerifyContact");
 
   // Confirmation & Modal Elements
@@ -199,50 +140,87 @@
   var seatModal = document.getElementById("seatModal");
   var openSeatModalBtn = document.getElementById("openSeatModalBtn");
   var closeSeatModalBtn = document.getElementById("closeSeatModalBtn");
-  var modalCabinetList = document.getElementById("modalCabinetList");
-  var modalDistrictList = document.getElementById("modalDistrictList");
-  var districtSearchInput = document.getElementById("districtSearchInput");
+  var modalSummarySubtitle = document.getElementById("modalSummarySubtitle");
+  var modalOverallPill = document.getElementById("modalOverallPill");
+  var modalCategoryBreakdown = document.getElementById("modalCategoryBreakdown");
 
   function isLiveBackendConfigured() {
     return !!(SCRIPT_URL && SCRIPT_URL.indexOf("YOUR_APPS_SCRIPT_EXEC_URL_HERE") === -1);
   }
 
   /**
-   * Initialize empty seat counts matching Code.gs structure
+   * Build category & designation summary counts directly from a roster array
    */
-  function createDefaultSeatCounts() {
-    var cabinet = {};
-    CATEGORY_RULES["Cabinet"].designations.forEach(function (d) {
-      cabinet[d.name] = { cap: d.cap, filled: 0, remaining: d.cap, isFull: false };
-    });
-
-    var aamila = {};
-    var shoora = {};
-    AP_DISTRICTS.forEach(function (dist) {
-      aamila[dist] = {};
-      CATEGORY_RULES["Aamila Member"].designations.forEach(function (d) {
-        aamila[dist][d.name] = { cap: d.cap, filled: 0, remaining: d.cap, isFull: false };
+  function buildSummaryFromRoster(list) {
+    var summary = {};
+    CATEGORY_ORDER.forEach(function (cat) {
+      summary[cat] = { total: 0, filled: 0, remaining: 0, designations: {} };
+      (DESIGNATION_ORDER[cat] || []).forEach(function (desig) {
+        summary[cat].designations[desig] = { total: 0, filled: 0, remaining: 0 };
       });
-      shoora[dist] = { cap: 5, filled: 0, remaining: 5, isFull: false };
     });
 
-    return {
-      totalRegistered: 0,
-      cabinet: cabinet,
-      aamila: aamila,
-      shoora: shoora,
-      openCategories: {
-        "Shoba e Dawah": { total: 0 },
-        "Office IT Staff": { total: 0 }
+    (list || []).forEach(function (item) {
+      var cat = item.category;
+      var desig = item.designation;
+      if (!summary[cat]) {
+        summary[cat] = { total: 0, filled: 0, remaining: 0, designations: {} };
       }
-    };
+      if (!summary[cat].designations[desig]) {
+        summary[cat].designations[desig] = { total: 0, filled: 0, remaining: 0 };
+      }
+      summary[cat].total += 1;
+      summary[cat].designations[desig].total += 1;
+      if (item.isRegistered) {
+        summary[cat].filled += 1;
+        summary[cat].designations[desig].filled += 1;
+      } else {
+        summary[cat].remaining += 1;
+        summary[cat].designations[desig].remaining += 1;
+      }
+    });
+
+    return summary;
+  }
+
+  function loadInitialRosterJson() {
+    return fetch("approved_roster.json")
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        if (Array.isArray(data) && !rosterList.length) {
+          rosterList = data.map(function (item) {
+            return {
+              sNo: item.sNo,
+              category: item.category,
+              designation: item.designation,
+              name: item.name,
+              printName: (item.printName || item.name || "").toUpperCase(),
+              phone: (item.phone || "").replace(/\D/g, ""),
+              isRegistered: false
+            };
+          });
+          liveSummary = buildSummaryFromRoster(rosterList);
+          totalSeats = rosterList.length || 169;
+          totalRegistered = 0;
+          totalRemaining = totalSeats;
+          refreshSeatDependentUI();
+        }
+      })
+      .catch(function (err) {
+        console.warn("Initial approved_roster.json fetch warning:", err.message);
+      });
   }
 
   function init() {
-    liveSeats = createDefaultSeatCounts();
+    liveSummary = buildSummaryFromRoster([]);
     initCustomSelects();
     setupEventListeners();
-    fetchLiveSeatCounts();
+    loadInitialRosterJson().then(function () {
+      fetchLiveSeatCounts();
+    });
     updateStepperUI();
     updateLiveIdCardPreview();
   }
@@ -252,6 +230,10 @@
 
   function parseOptionDisplay(text, isDisabled) {
     var str = (text || "").trim();
+    var regMatch = str.match(/^(.*?)\s+\(Already Registered\)$/);
+    if (regMatch) {
+      return { label: regMatch[1], badge: "Already Registered", badgeType: "registered" };
+    }
     var fullMatch = str.match(/^(.*?)\s+—\s+\[(.*)\]$/);
     if (fullMatch) {
       return { label: fullMatch[1], badge: fullMatch[2], badgeType: "full" };
@@ -275,7 +257,40 @@
         inst.wrapper.classList.remove("open");
         inst.trigger.setAttribute("aria-expanded", "false");
         if (inst.formGroup) inst.formGroup.classList.remove("dropdown-open");
+        inst.highlightIndex = -1;
       }
+    }
+  }
+
+  function getVisibleEnabledOptions(inst) {
+    return Array.prototype.slice.call(inst.menu.querySelectorAll(".custom-select-option:not(:disabled)"))
+      .filter(function (btn) {
+        return btn.style.display !== "none";
+      });
+  }
+
+  function filterSearchableCustomOptions(inst, query) {
+    var q = (query || "").replace(/\s+/g, " ").trim().toLowerCase();
+    var allBtns = Array.prototype.slice.call(inst.menu.querySelectorAll(".custom-select-option"));
+    var visibleCount = 0;
+
+    allBtns.forEach(function (btn) {
+      var hay = (btn.getAttribute("data-search") || btn.getAttribute("data-label") || "").toLowerCase();
+      var matches = !q || hay.indexOf(q) !== -1;
+      btn.style.display = matches ? "flex" : "none";
+      if (matches) visibleCount++;
+    });
+
+    if (inst.emptyEl) {
+      inst.emptyEl.style.display = visibleCount === 0 ? "block" : "none";
+    }
+
+    var enabledVisible = getVisibleEnabledOptions(inst);
+    if (enabledVisible.length) {
+      setHighlightedOption(inst, 0);
+    } else {
+      allBtns.forEach(function (btn) { btn.classList.remove("is-highlighted"); });
+      inst.highlightIndex = -1;
     }
   }
 
@@ -347,6 +362,9 @@
       valueSpan: valueSpan,
       menu: menu,
       formGroup: formGroup,
+      searchable: selectEl.getAttribute("data-searchable") === "true",
+      searchInput: null,
+      emptyEl: null,
       highlightIndex: -1
     };
     customSelectRegistry[selectEl.id] = inst;
@@ -385,13 +403,26 @@
       inst.trigger.setAttribute("aria-expanded", "true");
       if (inst.formGroup) inst.formGroup.classList.add("dropdown-open");
 
-      // Highlight selected or first enabled option
-      var options = Array.prototype.slice.call(inst.menu.querySelectorAll(".custom-select-option:not(:disabled)"));
+      if (inst.searchable && inst.searchInput) {
+        inst.searchInput.value = "";
+        filterSearchableCustomOptions(inst, "");
+      }
+
+      // Highlight selected or first enabled visible option
+      var options = getVisibleEnabledOptions(inst);
       var selectedIdx = -1;
       options.forEach(function (btn, idx) {
         if (btn.classList.contains("is-selected")) selectedIdx = idx;
       });
       setHighlightedOption(inst, selectedIdx >= 0 ? selectedIdx : 0);
+
+      if (inst.searchable && inst.searchInput) {
+        setTimeout(function () {
+          if (inst.wrapper.classList.contains("open") && inst.searchInput) {
+            inst.searchInput.focus();
+          }
+        }, 15);
+      }
     } else {
       inst.wrapper.classList.remove("open");
       inst.trigger.setAttribute("aria-expanded", "false");
@@ -401,9 +432,14 @@
   }
 
   function setHighlightedOption(inst, enabledIdx) {
-    var enabledOpts = Array.prototype.slice.call(inst.menu.querySelectorAll(".custom-select-option:not(:disabled)"));
-    enabledOpts.forEach(function (btn) { btn.classList.remove("is-highlighted"); });
-    if (!enabledOpts.length) return;
+    var enabledOpts = getVisibleEnabledOptions(inst);
+    Array.prototype.slice.call(inst.menu.querySelectorAll(".custom-select-option")).forEach(function (btn) {
+      btn.classList.remove("is-highlighted");
+    });
+    if (!enabledOpts.length) {
+      inst.highlightIndex = -1;
+      return;
+    }
     var clamped = Math.max(0, Math.min(enabledOpts.length - 1, enabledIdx));
     inst.highlightIndex = clamped;
     var targetBtn = enabledOpts[clamped];
@@ -427,7 +463,8 @@
     var inst = customSelectRegistry[selectId];
     if (!inst || inst.select.disabled) return;
     var isOpen = inst.wrapper.classList.contains("open");
-    var enabledOpts = Array.prototype.slice.call(inst.menu.querySelectorAll(".custom-select-option:not(:disabled)"));
+    var isTypingSearch = !!(inst.searchInput && e.target === inst.searchInput);
+    var enabledOpts = getVisibleEnabledOptions(inst);
 
     if (e.key === "ArrowDown") {
       e.preventDefault();
@@ -449,19 +486,19 @@
       return;
     }
 
-    if (e.key === "Home" && isOpen) {
+    if (e.key === "Home" && isOpen && !isTypingSearch) {
       e.preventDefault();
       setHighlightedOption(inst, 0);
       return;
     }
 
-    if (e.key === "End" && isOpen) {
+    if (e.key === "End" && isOpen && !isTypingSearch) {
       e.preventDefault();
       setHighlightedOption(inst, enabledOpts.length - 1);
       return;
     }
 
-    if (e.key === "Enter" || e.key === " ") {
+    if (e.key === "Enter" || (e.key === " " && !isTypingSearch)) {
       e.preventDefault();
       if (!isOpen) {
         toggleCustomSelect(selectId, true);
@@ -485,10 +522,11 @@
       return;
     }
 
-    // Single-letter type-ahead navigation
-    if (e.key && e.key.length === 1 && /^[a-z0-9]$/i.test(e.key)) {
+    // Single-letter type-ahead navigation (when not focused inside search input)
+    if (!isTypingSearch && e.key && e.key.length === 1 && /^[a-z0-9]$/i.test(e.key)) {
       var ch = e.key.toLowerCase();
       if (!isOpen) toggleCustomSelect(selectId, true);
+      enabledOpts = getVisibleEnabledOptions(inst);
       var start = inst.highlightIndex + 1;
       for (var offset = 0; offset < enabledOpts.length; offset++) {
         var idx = (start + offset) % enabledOpts.length;
@@ -508,6 +546,8 @@
 
     inst.trigger.disabled = !!selectEl.disabled;
     inst.menu.innerHTML = "";
+    inst.searchInput = null;
+    inst.emptyEl = null;
 
     var selectedOpt = selectEl.options[selectEl.selectedIndex];
     var hasValue = !!(selectEl.value && selectedOpt && !selectedOpt.disabled);
@@ -522,9 +562,47 @@
       inst.valueSpan.classList.add("is-placeholder");
     }
 
+    if (inst.searchable && !selectEl.disabled) {
+      var searchWrap = document.createElement("div");
+      searchWrap.className = "custom-select-search-wrap";
+      searchWrap.addEventListener("click", function (e) { e.stopPropagation(); });
+
+      var searchBox = document.createElement("div");
+      searchBox.className = "custom-select-search-box";
+
+      var searchIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      searchIcon.setAttribute("class", "custom-select-search-icon");
+      searchIcon.setAttribute("fill", "none");
+      searchIcon.setAttribute("stroke", "currentColor");
+      searchIcon.setAttribute("viewBox", "0 0 24 24");
+      searchIcon.setAttribute("aria-hidden", "true");
+      var searchPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      searchPath.setAttribute("stroke-linecap", "round");
+      searchPath.setAttribute("stroke-linejoin", "round");
+      searchPath.setAttribute("stroke-width", "2.2");
+      searchPath.setAttribute("d", "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z");
+      searchIcon.appendChild(searchPath);
+
+      var searchInput = document.createElement("input");
+      searchInput.type = "text";
+      searchInput.className = "custom-select-search";
+      searchInput.placeholder = "Search approved name...";
+      searchInput.setAttribute("aria-label", "Search approved member name");
+      searchInput.autocomplete = "off";
+      searchInput.addEventListener("click", function (e) { e.stopPropagation(); });
+      searchInput.addEventListener("input", function () {
+        filterSearchableCustomOptions(inst, this.value);
+      });
+
+      searchBox.appendChild(searchIcon);
+      searchBox.appendChild(searchInput);
+      searchWrap.appendChild(searchBox);
+      inst.menu.appendChild(searchWrap);
+      inst.searchInput = searchInput;
+    }
+
     for (var i = 0; i < selectEl.options.length; i++) {
       var opt = selectEl.options[i];
-      // Skip empty placeholder option inside dropdown menu
       if (opt.value === "") continue;
 
       var parsed = parseOptionDisplay(opt.textContent, opt.disabled);
@@ -537,6 +615,7 @@
       optBtn.setAttribute("aria-selected", isSelected ? "true" : "false");
       optBtn.setAttribute("data-value", opt.value);
       optBtn.setAttribute("data-label", parsed.label);
+      optBtn.setAttribute("data-search", (parsed.label + " " + (opt.getAttribute("data-print-name") || "")).toLowerCase());
       if (opt.disabled) {
         optBtn.disabled = true;
       }
@@ -587,12 +666,21 @@
 
       inst.menu.appendChild(optBtn);
     }
+
+    if (inst.searchable && !selectEl.disabled) {
+      var emptyEl = document.createElement("div");
+      emptyEl.className = "custom-select-empty";
+      emptyEl.style.display = "none";
+      emptyEl.textContent = "No matching approved member found.";
+      inst.menu.appendChild(emptyEl);
+      inst.emptyEl = emptyEl;
+    }
   }
 
   function initCustomSelects() {
     enhanceSelectToCustomDropdown(categorySelect);
-    enhanceSelectToCustomDropdown(districtSelect);
     enhanceSelectToCustomDropdown(designationSelect);
+    enhanceSelectToCustomDropdown(fullNameSelect);
 
     document.addEventListener("click", function (e) {
       if (!e.target.closest || !e.target.closest(".custom-select-wrapper")) {
@@ -602,7 +690,7 @@
   }
 
   /**
-   * Fetch live seat counts from Code.gs doGet(e) -> getLiveSeatCounts()
+   * Fetch live roster & seat availability from Code.gs doGet(e)
    */
   function fetchLiveSeatCounts() {
     if (!isLiveBackendConfigured()) {
@@ -619,147 +707,106 @@
         return res.json();
       })
       .then(function (json) {
-        if (json && json.status === "success" && json.cabinet && json.aamila && json.shoora) {
-          liveSeats = json;
+        if (json && json.status === "success" && Array.isArray(json.roster)) {
+          rosterList = json.roster.map(function (item) {
+            return {
+              sNo: item.sNo,
+              category: item.category,
+              designation: item.designation,
+              name: item.name,
+              printName: (item.printName || item.name || "").toUpperCase(),
+              phone: (item.phone || "").replace(/\D/g, ""),
+              isRegistered: !!item.isRegistered
+            };
+          });
+          liveSummary = json.summary || buildSummaryFromRoster(rosterList);
+          totalSeats = typeof json.totalSeats === "number" ? json.totalSeats : rosterList.length;
+          totalRegistered = typeof json.totalRegistered === "number"
+            ? json.totalRegistered
+            : rosterList.filter(function (r) { return r.isRegistered; }).length;
+          totalRemaining = typeof json.totalRemaining === "number"
+            ? json.totalRemaining
+            : Math.max(0, totalSeats - totalRegistered);
           refreshSeatDependentUI();
         }
       })
       .catch(function (err) {
-        console.warn("Live seat counts fetch warning:", err.message);
+        console.warn("Live roster sync warning:", err.message);
         refreshSeatDependentUI();
       });
   }
 
+  function findRosterMember(category, designation, name) {
+    if (!category || !designation || !name) return null;
+    for (var i = 0; i < rosterList.length; i++) {
+      var item = rosterList[i];
+      if (item.category === category && item.designation === designation && item.name === name) {
+        return item;
+      }
+    }
+    return null;
+  }
+
   function refreshSeatDependentUI() {
-    if (heroTotalRegistered && liveSeats) {
-      heroTotalRegistered.textContent = (liveSeats.totalRegistered || 0) + " Registered";
+    if (heroTotalRegistered) {
+      heroTotalRegistered.textContent = totalRegistered + " / " + totalSeats + " Registered";
     }
+    populateCategoryOptions();
     var cat = categorySelect.value;
-    if (cat && CATEGORY_RULES[cat] && CATEGORY_RULES[cat].requiresDistrict) {
-      populateDistrictOptions(cat);
-    }
-    if (cat) {
-      populateDesignationOptions(cat, districtSelect.value);
-    }
+    populateDesignationOptions(cat);
+    var desig = designationSelect.value;
+    populateFullNameOptions(cat, desig);
+    selectedMember = findRosterMember(cat, desig, fullNameSelect.value);
     updateRoleStatusBox();
+    updateLiveIdCardPreview();
     renderSeatModal();
   }
 
-  /**
-   * Compute exact Organization Lines (Line 3 & Line 4)
-   */
-  function getOrganizationLines(category, district) {
-    if ((category === "Aamila Member" || category === "Shoora Committee") && district) {
-      if (district === "Vijayawada City") {
-        return {
-          line3: "SHEHRI JAMIAT AHLE HADEES",
-          line4: "VIJAYAWADA CITY",
-          combined: "SHEHRI JAMIAT AHLE HADEES\nVIJAYAWADA CITY"
-        };
-      }
-      var upperDist = district.toString().trim().toUpperCase();
-      return {
-        line3: "DISTRICT JAMIAT AHLE HADEES",
-        line4: upperDist,
-        combined: "DISTRICT JAMIAT AHLE HADEES\n" + upperDist
-      };
+  function getDesignationSeatInfo(category, designation) {
+    if (!category || !designation || !liveSummary || !liveSummary[category]) return null;
+    var catObj = liveSummary[category];
+    if (catObj.designations && catObj.designations[designation]) {
+      return catObj.designations[designation];
     }
-    return {
-      line3: STATE_ORG_LINE,
-      line4: "",
-      combined: STATE_ORG_LINE
-    };
-  }
-
-  function getOrganizationLine(category, district) {
-    return getOrganizationLines(category, district).combined;
+    return null;
   }
 
   /**
-   * Look up seat info for a specific category / district / designation
+   * Populate Category dropdown with live remaining seat counts
    */
-  function getSeatInfo(category, district, designation) {
-    if (!category || !designation || !liveSeats) return null;
+  function populateCategoryOptions() {
+    var prev = categorySelect.value;
+    categorySelect.innerHTML = '<option value="" disabled ' + (prev ? "" : "selected") + '>Select Committee Category...</option>';
 
-    if (category === "Cabinet" && liveSeats.cabinet[designation]) {
-      return liveSeats.cabinet[designation];
-    }
-    if (category === "Aamila Member" && district && liveSeats.aamila[district] && liveSeats.aamila[district][designation]) {
-      return liveSeats.aamila[district][designation];
-    }
-    if (category === "Shoora Committee" && district && liveSeats.shoora[district]) {
-      return liveSeats.shoora[district];
-    }
-    return { cap: null, filled: 0, remaining: null, isFull: false };
-  }
-
-  /**
-   * Check whether all Aamila seats in a district are full
-   */
-  function getDistrictAamilaRemainingTotal(district) {
-    if (!liveSeats || !liveSeats.aamila[district]) return 3;
-    var roles = liveSeats.aamila[district];
-    var rem = 0;
-    for (var r in roles) {
-      rem += roles[r].remaining || 0;
-    }
-    return rem;
-  }
-
-  /**
-   * Populate 23 AP Districts alphabetically with real-time seat availability
-   */
-  function populateDistrictOptions(category) {
-    var prev = districtSelect.value;
-    districtSelect.innerHTML = '<option value="" disabled ' + (prev ? "" : "selected") + '>Select District...</option>';
-
-    AP_DISTRICTS.forEach(function (dist) {
+    CATEGORY_ORDER.forEach(function (cat) {
       var opt = document.createElement("option");
-      opt.value = dist;
-      var hostTag = dist === "Vijayawada City" ? " ★" : "";
-
-      if (category === "Shoora Committee") {
-        var sInfo = liveSeats.shoora[dist] || { cap: 5, remaining: 5, isFull: false };
-        if (sInfo.isFull || sInfo.remaining <= 0) {
-          opt.textContent = dist + hostTag + " — [FULL - 0/5 seats]";
+      opt.value = cat;
+      var info = liveSummary && liveSummary[cat] ? liveSummary[cat] : null;
+      if (info && info.total > 0) {
+        if (info.remaining <= 0) {
+          opt.textContent = cat + " — [FULL - 0/" + info.total + " seats]";
           opt.disabled = true;
         } else {
-          opt.textContent = dist + hostTag + " (" + sInfo.remaining + "/5 Shoora seats left)";
-        }
-      } else if (category === "Aamila Member") {
-        var aRem = getDistrictAamilaRemainingTotal(dist);
-        if (aRem <= 0) {
-          opt.textContent = dist + hostTag + " — [All 3 Aamila seats FULL]";
-          opt.disabled = true;
-        } else {
-          opt.textContent = dist + hostTag + " (" + aRem + "/3 Aamila seats left)";
+          opt.textContent = cat + " (" + info.remaining + "/" + info.total + " seats left)";
         }
       } else {
-        opt.textContent = dist;
+        opt.textContent = cat;
       }
-
-      if (prev === dist && !opt.disabled) {
+      if (prev === cat && !opt.disabled) {
         opt.selected = true;
       }
-      districtSelect.appendChild(opt);
+      categorySelect.appendChild(opt);
     });
-    syncCustomSelect(districtSelect);
+    syncCustomSelect(categorySelect);
   }
 
   /**
-   * Populate Designations based on selected Category & District with live quota disabling
+   * Populate Designations filtered by selected Category with live remaining badges
    */
-  function populateDesignationOptions(category, district) {
-    var rule = CATEGORY_RULES[category];
-    if (!rule) {
+  function populateDesignationOptions(category) {
+    var desigList = DESIGNATION_ORDER[category];
+    if (!desigList || !desigList.length) {
       designationSelect.innerHTML = '<option value="" disabled selected>Select Category First...</option>';
-      designationSelect.disabled = true;
-      syncCustomSelect(designationSelect);
-      return;
-    }
-
-    if (rule.requiresDistrict && !district) {
-      designationSelect.innerHTML = '<option value="" disabled selected>Select District First...</option>';
       designationSelect.disabled = true;
       syncCustomSelect(designationSelect);
       return;
@@ -769,7 +816,7 @@
     designationSelect.disabled = false;
     designationSelect.innerHTML = "";
 
-    if (rule.designations.length > 1) {
+    if (desigList.length > 1) {
       var placeholder = document.createElement("option");
       placeholder.value = "";
       placeholder.disabled = true;
@@ -781,169 +828,204 @@
     var selectableCount = 0;
     var singleAvailableValue = "";
 
-    rule.designations.forEach(function (desig) {
+    desigList.forEach(function (desig) {
       var opt = document.createElement("option");
-      opt.value = desig.name;
-
-      var info = getSeatInfo(category, district, desig.name);
-      if (desig.cap !== null && info) {
-        if (info.isFull || info.remaining <= 0) {
-          opt.textContent = desig.name + " — [FULL - 0/" + desig.cap + " seats]";
+      opt.value = desig;
+      var info = getDesignationSeatInfo(category, desig);
+      if (info && info.total > 0) {
+        if (info.remaining <= 0) {
+          opt.textContent = desig + " — [FULL - 0/" + info.total + " seats]";
           opt.disabled = true;
         } else {
-          opt.textContent = desig.name + " (" + info.remaining + "/" + desig.cap + " seat" + (desig.cap > 1 ? "s" : "") + " available)";
+          opt.textContent = desig + " (" + info.remaining + "/" + info.total + " seat" + (info.total > 1 ? "s" : "") + " available)";
           selectableCount++;
-          singleAvailableValue = desig.name;
+          singleAvailableValue = desig;
         }
       } else {
-        opt.textContent = desig.name + " (Open Seats)";
+        opt.textContent = desig;
         selectableCount++;
-        singleAvailableValue = desig.name;
+        singleAvailableValue = desig;
       }
 
-      if (prev === desig.name && !opt.disabled) {
+      if (prev === desig && !opt.disabled) {
         opt.selected = true;
       }
-
       designationSelect.appendChild(opt);
     });
 
-    // Auto-select single designation (Shoora Committee -> Shoora Member, Shoba e Dawah -> Da'ee)
-    if (rule.designations.length === 1 && selectableCount === 1) {
+    // Auto-select when category has a single designation (e.g. Aamila Member, Shoora Member)
+    if (desigList.length === 1 && selectableCount === 1) {
       designationSelect.value = singleAvailableValue;
     }
     syncCustomSelect(designationSelect);
   }
 
   /**
-   * Handle Category Change
+   * Populate Searchable Full Name dropdown filtered by Category + Designation
    */
-  function onCategoryChange() {
-    var cat = categorySelect.value;
-    var rule = CATEGORY_RULES[cat];
-
-    toggleFieldError("groupCategory", "errorCategory", false);
-    toggleFieldError("groupDistrict", "errorDistrict", false);
-    toggleFieldError("groupDesignation", "errorDesignation", false);
-    toggleFieldError("groupAlsoShoora", "errorAlsoShoora", false);
-
-    if (!rule) {
-      groupDistrict.style.display = "none";
-      shooraHelperBox.style.display = "none";
-      groupAlsoShoora.style.display = "none";
-      roleStatusContainer.style.display = "none";
-      designationSelect.innerHTML = '<option value="" disabled selected>Select Category First...</option>';
-      designationSelect.disabled = true;
-      syncCustomSelect(categorySelect);
-      syncCustomSelect(districtSelect);
-      syncCustomSelect(designationSelect);
-      updateLiveIdCardPreview();
+  function populateFullNameOptions(category, designation) {
+    if (!category || !designation) {
+      fullNameSelect.innerHTML = '<option value="" disabled selected>Select Designation First...</option>';
+      fullNameSelect.disabled = true;
+      syncCustomSelect(fullNameSelect);
       return;
     }
 
-    if (rule.requiresDistrict) {
-      groupDistrict.style.display = "flex";
-      populateDistrictOptions(cat);
-    } else {
-      groupDistrict.style.display = "none";
-      districtSelect.value = "";
-      syncCustomSelect(districtSelect);
+    var matches = rosterList.filter(function (item) {
+      return item.category === category && item.designation === designation;
+    });
+
+    var prev = fullNameSelect.value;
+    fullNameSelect.disabled = false;
+    fullNameSelect.innerHTML = "";
+
+    var placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.disabled = true;
+    placeholder.selected = true;
+    placeholder.textContent = matches.length
+      ? ("Select Approved Member (" + matches.length + ")...")
+      : "No members found for this role";
+    fullNameSelect.appendChild(placeholder);
+
+    matches.forEach(function (item) {
+      var opt = document.createElement("option");
+      opt.value = item.name;
+      opt.setAttribute("data-print-name", item.printName);
+      opt.setAttribute("data-phone", item.phone || "");
+      opt.setAttribute("data-sno", String(item.sNo || ""));
+
+      if (item.isRegistered) {
+        opt.textContent = item.name + " (Already Registered)";
+        opt.disabled = true;
+      } else {
+        opt.textContent = item.name;
+      }
+
+      if (prev === item.name && !opt.disabled) {
+        opt.selected = true;
+      }
+      fullNameSelect.appendChild(opt);
+    });
+
+    syncCustomSelect(fullNameSelect);
+  }
+
+  function onCategoryChange() {
+    var cat = categorySelect.value;
+
+    toggleFieldError("groupCategory", "errorCategory", false);
+    toggleFieldError("groupDesignation", "errorDesignation", false);
+    toggleFieldError("groupFullName", "errorFullName", false);
+
+    selectedMember = null;
+    if (lastPrefilledPhone && mobileInput.value === lastPrefilledPhone) {
+      mobileInput.value = "";
+      if (sameAsMobileCheckbox.checked) whatsappInput.value = "";
     }
+    lastPrefilledPhone = "";
 
-    shooraHelperBox.style.display = (cat === "Shoora Committee") ? "block" : "none";
-
-    if (cat === "Aamila Member") {
-      groupAlsoShoora.style.display = "flex";
-    } else {
-      groupAlsoShoora.style.display = "none";
-      document.querySelectorAll('input[name="alsoShooraMember"]').forEach(function (r) {
-        r.checked = false;
-      });
-    }
-
-    populateDesignationOptions(cat, districtSelect.value);
+    populateDesignationOptions(cat);
+    populateFullNameOptions(cat, designationSelect.value);
     updateRoleStatusBox();
     updateLiveIdCardPreview();
   }
 
-  function onDistrictChange() {
-    toggleFieldError("groupDistrict", "errorDistrict", false);
-    populateDesignationOptions(categorySelect.value, districtSelect.value);
+  function onDesignationChange() {
+    toggleFieldError("groupDesignation", "errorDesignation", false);
+    toggleFieldError("groupFullName", "errorFullName", false);
+
+    selectedMember = null;
+    if (lastPrefilledPhone && mobileInput.value === lastPrefilledPhone) {
+      mobileInput.value = "";
+      if (sameAsMobileCheckbox.checked) whatsappInput.value = "";
+    }
+    lastPrefilledPhone = "";
+
+    populateFullNameOptions(categorySelect.value, designationSelect.value);
+    updateRoleStatusBox();
+    updateLiveIdCardPreview();
+  }
+
+  function onFullNameChange() {
+    var cat = categorySelect.value;
+    var desig = designationSelect.value;
+    var pickedName = fullNameSelect.value;
+    selectedMember = findRosterMember(cat, desig, pickedName);
+
+    validateField("fullName");
+
+    if (selectedMember && selectedMember.phone) {
+      var digits = selectedMember.phone.replace(/\D/g, "").slice(-10);
+      mobileInput.value = digits;
+      lastPrefilledPhone = digits;
+      if (sameAsMobileCheckbox.checked) {
+        whatsappInput.value = digits;
+        validateField("whatsappNumber");
+      }
+      validateField("mobileNumber");
+    } else {
+      if (lastPrefilledPhone && mobileInput.value === lastPrefilledPhone) {
+        mobileInput.value = "";
+        if (sameAsMobileCheckbox.checked) {
+          whatsappInput.value = "";
+        }
+      }
+      lastPrefilledPhone = "";
+    }
+
     updateRoleStatusBox();
     updateLiveIdCardPreview();
   }
 
   function updateRoleStatusBox() {
     var cat = categorySelect.value;
-    var dist = districtSelect.value;
     var desig = designationSelect.value;
 
-    if (!cat || (CATEGORY_RULES[cat] && CATEGORY_RULES[cat].requiresDistrict && !dist) || !desig) {
+    if (!cat || !desig) {
       roleStatusContainer.style.display = "none";
       return;
     }
 
     roleStatusContainer.style.display = "flex";
     roleCategoryBadge.textContent = cat;
-    rolePreviewTitle.textContent = desig + (dist ? " • " + dist : "");
-    var orgInfo = getOrganizationLines(cat, dist);
-    roleOrgLinePreview.textContent = "ID Card Organization: " + (orgInfo.line4 ? (orgInfo.line3 + " / " + orgInfo.line4) : orgInfo.line3);
+    rolePreviewTitle.textContent = selectedMember
+      ? (selectedMember.printName + " • " + desig)
+      : desig;
+    roleOrgLinePreview.textContent = "ID Card Line 3: " + STATE_ORG_LINE;
 
-    var info = getSeatInfo(cat, dist, desig);
+    var info = getDesignationSeatInfo(cat, desig);
     roleSeatBadge.className = "quota-indicator-pill";
-    if (!info || info.cap === null) {
+    if (!info || !info.total) {
       roleSeatBadge.classList.add("available");
-      roleSeatBadge.textContent = "Open Seats";
-    } else if (info.isFull || info.remaining <= 0) {
+      roleSeatBadge.textContent = "Approved Roster";
+    } else if (info.remaining <= 0) {
       roleSeatBadge.classList.add("full");
-      roleSeatBadge.textContent = "Seat Full (0/" + info.cap + ")";
+      roleSeatBadge.textContent = "Seat Full (0/" + info.total + ")";
     } else if (info.remaining === 1) {
       roleSeatBadge.classList.add("filling-fast");
-      roleSeatBadge.textContent = "1 of " + info.cap + " Left";
+      roleSeatBadge.textContent = "1 of " + info.total + " Left";
     } else {
       roleSeatBadge.classList.add("available");
-      roleSeatBadge.textContent = info.remaining + " of " + info.cap + " Left";
+      roleSeatBadge.textContent = info.remaining + " of " + info.total + " Left";
     }
   }
 
   /**
-   * Sync Live 56mm x 86mm ID Card Preview with Form Values
+   * Sync Live 56mm x 86mm ID Card Preview with Selected Member Details
    */
   function updateLiveIdCardPreview() {
-    var rawName = (fullNameInput.value || "").replace(/\s+/g, " ").trim().toUpperCase();
     var cat = categorySelect.value;
-    var dist = districtSelect.value;
     var desig = designationSelect.value;
-    var orgInfo = getOrganizationLines(cat, dist);
+    var printName = selectedMember ? selectedMember.printName.toUpperCase() : "";
 
-    previewLine1.textContent = rawName || "YOUR FULL NAME";
-    previewLine2.textContent = desig || "DESIGNATION";
-    previewLine3.textContent = orgInfo.line3;
-    if (previewLine4) {
-      if (orgInfo.line4) {
-        previewLine4.textContent = orgInfo.line4;
-        previewLine4.style.display = "block";
-      } else {
-        previewLine4.textContent = "";
-        previewLine4.style.display = "none";
-      }
-    }
+    previewLine1.textContent = printName || "APPROVED FULL NAME";
+    previewLine2.textContent = desig ? desig.toUpperCase() : "DESIGNATION";
+    previewLine3.textContent = STATE_ORG_LINE;
 
     miniVerifyCategory.textContent = cat || "—";
-
-    if (cat && CATEGORY_RULES[cat] && CATEGORY_RULES[cat].requiresDistrict) {
-      miniVerifyDistrictRow.style.display = "flex";
-      miniVerifyDistrict.textContent = dist || "—";
-    } else {
-      miniVerifyDistrictRow.style.display = "none";
-    }
-
-    if (cat === "Aamila Member") {
-      miniVerifyShooraRow.style.display = "flex";
-      var shooraEl = document.querySelector('input[name="alsoShooraMember"]:checked');
-      miniVerifyShoora.textContent = shooraEl ? shooraEl.value : "—";
-    } else {
-      miniVerifyShooraRow.style.display = "none";
+    if (miniVerifyDesignation) {
+      miniVerifyDesignation.textContent = desig || "—";
     }
 
     var mob = mobileInput.value.replace(/\D/g, "");
@@ -993,32 +1075,9 @@
       }
     });
 
-    // Live preview & validation without mutating fullNameInput.value during typing
-    fullNameInput.addEventListener("input", function () {
-      if (document.getElementById("groupFullName").classList.contains("has-error")) {
-        validateField("fullName");
-      }
-      updateLiveIdCardPreview();
-    });
-    fullNameInput.addEventListener("blur", function () {
-      validateField("fullName");
-      updateLiveIdCardPreview();
-    });
-
     categorySelect.addEventListener("change", onCategoryChange);
-    districtSelect.addEventListener("change", onDistrictChange);
-    designationSelect.addEventListener("change", function () {
-      toggleFieldError("groupDesignation", "errorDesignation", false);
-      updateRoleStatusBox();
-      updateLiveIdCardPreview();
-    });
-
-    document.querySelectorAll('input[name="alsoShooraMember"]').forEach(function (r) {
-      r.addEventListener("change", function () {
-        validateField("alsoShooraMember");
-        updateLiveIdCardPreview();
-      });
-    });
+    designationSelect.addEventListener("change", onDesignationChange);
+    fullNameSelect.addEventListener("change", onFullNameChange);
 
     // Mobile & WhatsApp numbers
     mobileInput.addEventListener("input", function () {
@@ -1146,7 +1205,6 @@
     seatModal.addEventListener("click", function (e) {
       if (e.target === seatModal) closeSeatModal();
     });
-    districtSearchInput.addEventListener("input", renderDistrictModalList);
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && seatModal.classList.contains("active")) {
         closeSeatModal();
@@ -1160,62 +1218,68 @@
   }
 
   function renderSeatModal() {
-    if (!liveSeats) return;
+    if (!liveSummary) return;
 
-    // 1. Render Cabinet Seats
-    if (modalCabinetList) {
-      modalCabinetList.innerHTML = "";
-      CATEGORY_RULES["Cabinet"].designations.forEach(function (d) {
-        var info = liveSeats.cabinet[d.name] || { cap: d.cap, remaining: d.cap, isFull: false };
-        var badgeClass = info.isFull ? "full" : (info.remaining === 1 ? "filling-fast" : "available");
-        var badgeText = info.isFull ? ("FULL (0/" + info.cap + ")") : (info.remaining + "/" + info.cap + " left");
+    if (modalSummarySubtitle) {
+      modalSummarySubtitle.textContent =
+        totalRegistered + " Registered • " + totalRemaining + " Remaining across " + totalSeats + " approved roster seats";
+    }
+    if (modalOverallPill) {
+      modalOverallPill.className = "quota-indicator-pill " + (totalRemaining <= 0 ? "full" : "available");
+      modalOverallPill.textContent = totalRemaining + " / " + totalSeats + " Left";
+    }
+
+    if (!modalCategoryBreakdown) return;
+    modalCategoryBreakdown.innerHTML = "";
+
+    CATEGORY_ORDER.forEach(function (cat) {
+      var catInfo = liveSummary[cat] || { total: 0, filled: 0, remaining: 0, designations: {} };
+      var block = document.createElement("div");
+      block.className = "modal-category-block";
+
+      var header = document.createElement("div");
+      header.className = "modal-category-header";
+
+      var h4 = document.createElement("h4");
+      h4.className = "modal-subheading";
+      h4.style.marginBottom = "0";
+      h4.textContent = cat + " (" + catInfo.total + " Total Seats)";
+
+      var catBadgeClass = catInfo.remaining <= 0 ? "full" : (catInfo.remaining === 1 ? "filling-fast" : "available");
+      var catPill = document.createElement("span");
+      catPill.className = "quota-indicator-pill " + catBadgeClass;
+      catPill.textContent = catInfo.remaining <= 0
+        ? ("FULL (0/" + catInfo.total + ")")
+        : (catInfo.remaining + "/" + catInfo.total + " left");
+
+      header.appendChild(h4);
+      header.appendChild(catPill);
+      block.appendChild(header);
+
+      var grid = document.createElement("div");
+      grid.className = "cabinet-quota-grid";
+
+      (DESIGNATION_ORDER[cat] || []).forEach(function (desig) {
+        var dInfo = (catInfo.designations && catInfo.designations[desig]) || { total: 0, filled: 0, remaining: 0 };
+        var dClass = dInfo.remaining <= 0 ? "full" : (dInfo.remaining === 1 ? "filling-fast" : "available");
+        var dText = dInfo.remaining <= 0
+          ? ("FULL (0/" + dInfo.total + ")")
+          : (dInfo.remaining + "/" + dInfo.total + " left");
 
         var card = document.createElement("div");
         card.className = "district-row-card";
         card.innerHTML =
           '<div>' +
-            '<div class="district-row-name">' + d.name + '</div>' +
-            '<div class="district-row-code">Cap: ' + info.cap + ' seat' + (info.cap > 1 ? 's' : '') + '</div>' +
+            '<div class="district-row-name">' + desig + '</div>' +
+            '<div class="district-row-code">' + dInfo.filled + ' registered of ' + dInfo.total + '</div>' +
           '</div>' +
-          '<span class="quota-indicator-pill ' + badgeClass + '">' + badgeText + '</span>';
-        modalCabinetList.appendChild(card);
+          '<span class="quota-indicator-pill ' + dClass + '">' + dText + '</span>';
+        grid.appendChild(card);
       });
-    }
 
-    renderDistrictModalList();
-  }
-
-  function renderDistrictModalList() {
-    if (!modalDistrictList || !liveSeats) return;
-    var q = (districtSearchInput.value || "").toLowerCase().trim();
-    modalDistrictList.innerHTML = "";
-
-    var matched = 0;
-    AP_DISTRICTS.forEach(function (dist) {
-      if (q && dist.toLowerCase().indexOf(q) === -1) return;
-      matched++;
-
-      var aRem = getDistrictAamilaRemainingTotal(dist);
-      var sInfo = liveSeats.shoora[dist] || { cap: 5, remaining: 5, isFull: false };
-      var isHost = dist === "Vijayawada City";
-
-      var allFull = aRem === 0 && sInfo.remaining === 0;
-      var badgeClass = allFull ? "full" : ((aRem <= 1 || sInfo.remaining <= 1) ? "filling-fast" : "available");
-
-      var card = document.createElement("div");
-      card.className = "district-row-card" + (isHost ? " host-district-card" : "");
-      card.innerHTML =
-        '<div>' +
-          '<div class="district-row-name">' + dist + (isHost ? ' <span class="host-pill-badge">Host City</span>' : '') + '</div>' +
-          '<div class="district-row-code">Aamila: ' + aRem + '/3 &bull; Shoora: ' + sInfo.remaining + '/5</div>' +
-        '</div>' +
-        '<span class="quota-indicator-pill ' + badgeClass + '">' + (allFull ? "FULL" : (aRem + sInfo.remaining) + "/8 left") + '</span>';
-      modalDistrictList.appendChild(card);
+      block.appendChild(grid);
+      modalCategoryBreakdown.appendChild(block);
     });
-
-    if (matched === 0) {
-      modalDistrictList.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:1rem; color:var(--slate-500);">No Andhra Pradesh districts match your search.</div>';
-    }
   }
 
   /**
@@ -1436,43 +1500,25 @@
   function validateField(fieldId) {
     var valid = true;
 
-    if (fieldId === "fullName") {
-      var nameVal = (fullNameInput.value || "").replace(/\s+/g, " ").trim();
-      valid = nameVal.length >= 2;
-      toggleFieldError("groupFullName", "errorFullName", !valid);
-    }
-
     if (fieldId === "category") {
-      valid = !!CATEGORY_RULES[categorySelect.value];
+      valid = !!DESIGNATION_ORDER[categorySelect.value];
       toggleFieldError("groupCategory", "errorCategory", !valid);
-    }
-
-    if (fieldId === "district") {
-      var cat = categorySelect.value;
-      if (cat && CATEGORY_RULES[cat] && CATEGORY_RULES[cat].requiresDistrict) {
-        var dist = districtSelect.value;
-        var opt = districtSelect.options[districtSelect.selectedIndex];
-        valid = !!dist && (!opt || !opt.disabled);
-      } else {
-        valid = true;
-      }
-      toggleFieldError("groupDistrict", "errorDistrict", !valid);
     }
 
     if (fieldId === "designation") {
       var desig = designationSelect.value;
       var dOpt = designationSelect.options[designationSelect.selectedIndex];
-      valid = !!desig && (!dOpt || !dOpt.disabled);
+      valid = !!desig && !designationSelect.disabled && (!dOpt || !dOpt.disabled);
       toggleFieldError("groupDesignation", "errorDesignation", !valid);
     }
 
-    if (fieldId === "alsoShooraMember") {
-      if (categorySelect.value === "Aamila Member") {
-        valid = !!document.querySelector('input[name="alsoShooraMember"]:checked');
-      } else {
-        valid = true;
-      }
-      toggleFieldError("groupAlsoShoora", "errorAlsoShoora", !valid);
+    if (fieldId === "fullName") {
+      var cat = categorySelect.value;
+      var desigVal = designationSelect.value;
+      var fOpt = fullNameSelect.options[fullNameSelect.selectedIndex];
+      var member = findRosterMember(cat, desigVal, fullNameSelect.value);
+      valid = !!(member && !member.isRegistered && !fullNameSelect.disabled && (!fOpt || !fOpt.disabled));
+      toggleFieldError("groupFullName", "errorFullName", !valid);
     }
 
     if (fieldId === "mobileNumber") {
@@ -1519,14 +1565,12 @@
 
   function validateStep(stepNumber) {
     if (stepNumber === 1) {
-      var v1 = validateField("fullName");
-      var v2 = validateField("category");
-      var v3 = validateField("district");
-      var v4 = validateField("designation");
-      var v5 = validateField("alsoShooraMember");
-      var v6 = validateField("mobileNumber");
-      var v7 = validateField("whatsappNumber");
-      return v1 && v2 && v3 && v4 && v5 && v6 && v7;
+      var v1 = validateField("category");
+      var v2 = validateField("designation");
+      var v3 = validateField("fullName");
+      var v4 = validateField("mobileNumber");
+      var v5 = validateField("whatsappNumber");
+      return v1 && v2 && v3 && v4 && v5;
     }
     if (stepNumber === 2) {
       var p1 = validateField("photo");
@@ -1570,27 +1614,16 @@
 
   function computeProgressState() {
     var cat = categorySelect.value;
-    var rule = CATEGORY_RULES[cat];
-
-    var nameOk = (fullNameInput.value || "").replace(/\s+/g, " ").trim().length >= 2;
-    var catOk = !!rule;
-    var distOk = true;
-    if (rule && rule.requiresDistrict) {
-      var distOpt = districtSelect.options[districtSelect.selectedIndex];
-      distOk = !!districtSelect.value && (!distOpt || !distOpt.disabled);
-    }
+    var catOk = !!DESIGNATION_ORDER[cat];
     var desigOpt = designationSelect.options[designationSelect.selectedIndex];
     var desigOk = !!designationSelect.value && !designationSelect.disabled && (!desigOpt || !desigOpt.disabled);
-    var shooraOk = (cat === "Aamila Member")
-      ? !!document.querySelector('input[name="alsoShooraMember"]:checked')
-      : true;
+    var fOpt = fullNameSelect.options[fullNameSelect.selectedIndex];
+    var member = findRosterMember(cat, designationSelect.value, fullNameSelect.value);
+    var nameOk = !!(member && !member.isRegistered && !fullNameSelect.disabled && (!fOpt || !fOpt.disabled));
     var mobileOk = /^[6-9]\d{9}$/.test((mobileInput.value || "").replace(/\D/g, ""));
     var waOk = /^[6-9]\d{9}$/.test((whatsappInput.value || "").replace(/\D/g, ""));
 
-    var step1Checks = [nameOk, catOk, desigOk, mobileOk, waOk];
-    if (rule && rule.requiresDistrict) step1Checks.push(distOk);
-    if (cat === "Aamila Member") step1Checks.push(shooraOk);
-
+    var step1Checks = [catOk, desigOk, nameOk, mobileOk, waOk];
     var step1Done = 0;
     for (var i = 0; i < step1Checks.length; i++) {
       if (step1Checks[i]) step1Done++;
@@ -1689,9 +1722,9 @@
 
   /**
    * Render hidden full-resolution 600 DPI print-ready ID card (1323 x 2031 px, exact 56mm x 86mm ratio)
-   * Composites id-card-template.png, circular cropped portrait, and uppercase text lines (2x scaled vs 300 DPI) with NO watermark.
+   * Composites id-card-template.png, circular cropped portrait, and 3 uppercase text lines (NO watermark).
    */
-  async function renderPrintReadyCardBase64(fullNamePrint, designationPrint, orgInfo) {
+  async function renderPrintReadyCardBase64(fullNamePrint, designationPrint, orgLine) {
     if (document.fonts && document.fonts.ready) {
       await document.fonts.ready;
     }
@@ -1745,26 +1778,21 @@
       ctx.restore();
     }
 
-    // 3. Draw uppercase text lines centered in the cream middle band (2x 300 DPI sizes, no watermark)
+    // 3. Draw 3 uppercase text lines centered in the cream middle band (no watermark)
     var maxTextWidth = W * 0.86;
-    var hasLine4 = !!(orgInfo && orgInfo.line4);
-    var line1Layout = layoutCanvasTextBlock(ctx, fullNamePrint, maxTextWidth, "800", hasLine4 ? 64 : 68, 44, true);
-    var line2Layout = layoutCanvasTextBlock(ctx, designationPrint, maxTextWidth, "800", hasLine4 ? 48 : 52, 36, false);
-    var line3Layout = layoutCanvasTextBlock(ctx, orgInfo ? orgInfo.line3 : STATE_ORG_LINE, maxTextWidth, "700", hasLine4 ? 38 : 42, 28, !hasLine4);
-    var line4Layout = hasLine4 ? layoutCanvasTextBlock(ctx, orgInfo.line4, maxTextWidth, "800", 40, 30, false) : null;
+    var line1Layout = layoutCanvasTextBlock(ctx, fullNamePrint, maxTextWidth, "800", 68, 44, true);
+    var line2Layout = layoutCanvasTextBlock(ctx, designationPrint, maxTextWidth, "800", 52, 36, false);
+    var line3Layout = layoutCanvasTextBlock(ctx, orgLine || STATE_ORG_LINE, maxTextWidth, "700", 42, 28, true);
 
     var line1Step = Math.round(line1Layout.size * 1.12);
     var line2Step = Math.round(line2Layout.size * 1.12);
     var line3Step = Math.round(line3Layout.size * 1.15);
-    var line4Step = line4Layout ? Math.round(line4Layout.size * 1.15) : 0;
-    var gap12 = hasLine4 ? 16 : 20;
-    var gap23 = hasLine4 ? 14 : 16;
-    var gap34 = hasLine4 ? 8 : 0;
+    var gap12 = 20;
+    var gap23 = 16;
 
     var totalHeight = (line1Layout.lines.length * line1Step) + gap12 +
                       (line2Layout.lines.length * line2Step) + gap23 +
-                      (line3Layout.lines.length * line3Step) +
-                      (line4Layout ? (gap34 + line4Layout.lines.length * line4Step) : 0);
+                      (line3Layout.lines.length * line3Step);
 
     var bandCenterY = H * (0.546 + (0.158 / 2)); // Midpoint of 54.6%..70.4% cream band
     var curY = bandCenterY - (totalHeight / 2);
@@ -1790,23 +1818,12 @@
     }
     curY += gap23;
 
-    // Line 3: Organization Header Line (Navy #052a47)
+    // Line 3: Organization Line (Navy #052a47)
     ctx.fillStyle = "#052a47";
     ctx.font = "700 " + line3Layout.size + "px 'Plus Jakarta Sans', sans-serif";
     for (var i3 = 0; i3 < line3Layout.lines.length; i3++) {
       ctx.fillText(line3Layout.lines[i3], W / 2, curY, maxTextWidth);
       curY += line3Step;
-    }
-
-    // Line 4: District / City Name when applicable (Navy #052a47 bold)
-    if (line4Layout) {
-      curY += gap34;
-      ctx.fillStyle = "#052a47";
-      ctx.font = "800 " + line4Layout.size + "px 'Plus Jakarta Sans', sans-serif";
-      for (var i4 = 0; i4 < line4Layout.lines.length; i4++) {
-        ctx.fillText(line4Layout.lines[i4], W / 2, curY, maxTextWidth);
-        curY += line4Step;
-      }
     }
 
     return canvas.toDataURL("image/png");
@@ -1836,14 +1853,16 @@
     submitErrorBanner.style.display = "none";
 
     var category = categorySelect.value;
-    var requiresDist = CATEGORY_RULES[category].requiresDistrict;
-    var district = requiresDist ? districtSelect.value : "—";
-    var fullNamePrint = fullNameInput.value.replace(/\s+/g, " ").trim().toUpperCase();
     var designationPrint = designationSelect.value;
-    var orgInfo = getOrganizationLines(category, district);
-    var organizationLinePrint = orgInfo.combined;
-    var shooraRadio = document.querySelector('input[name="alsoShooraMember"]:checked');
-    var alsoShooraMember = category === "Aamila Member" ? (shooraRadio ? shooraRadio.value : "") : "N/A";
+    var member = findRosterMember(category, designationPrint, fullNameSelect.value);
+    if (!member) {
+      goToStep(1);
+      validateField("fullName");
+      return;
+    }
+
+    var selectedName = member.name;
+    var fullNamePrint = member.printName.toUpperCase();
     var mobileNumber = mobileInput.value.replace(/\D/g, "");
     var whatsappNumber = whatsappInput.value.replace(/\D/g, "");
 
@@ -1851,7 +1870,7 @@
 
     var cardBase64 = "";
     try {
-      cardBase64 = await renderPrintReadyCardBase64(fullNamePrint, designationPrint, orgInfo);
+      cardBase64 = await renderPrintReadyCardBase64(fullNamePrint, designationPrint, STATE_ORG_LINE);
     } catch (renderErr) {
       setSubmitting(false);
       showSubmitError("Unable to render print-ready ID card image (" + renderErr.message + "). Please try again.");
@@ -1859,12 +1878,10 @@
     }
 
     var payload = {
-      fullName: fullNamePrint,
       category: category,
-      district: district,
       designation: designationPrint,
-      organizationLinePrint: organizationLinePrint,
-      alsoShooraMember: alsoShooraMember,
+      selectedName: selectedName,
+      fullName: fullNamePrint,
       mobileNumber: mobileNumber,
       whatsappNumber: whatsappNumber,
       photoBase64: exportPhotoBase64,
@@ -1895,7 +1912,7 @@
           onRegistrationSuccess(result, payload);
         } else {
           showSubmitError((result && result.message) || "Registration could not be completed. Please review your details.");
-          if (result && result.code === "SEAT_FULL") {
+          if (result && (result.code === "SEAT_FULL" || result.code === "ALREADY_REGISTERED")) {
             fetchLiveSeatCounts();
           }
         }
@@ -1917,9 +1934,9 @@
       return;
     }
 
-    var seatInfo = getSeatInfo(payload.category, payload.district, payload.designation);
-    if (seatInfo && seatInfo.cap !== null && (seatInfo.isFull || seatInfo.remaining <= 0)) {
-      showSubmitError("All " + seatInfo.cap + " seat(s) for this role have already been filled.");
+    var member = findRosterMember(payload.category, payload.designation, payload.selectedName);
+    if (!member || member.isRegistered) {
+      showSubmitError("This approved committee member has already completed registration.");
       return;
     }
 
@@ -1928,12 +1945,10 @@
     var committeeId = "RR-OC-" + pad(localMockSequence);
 
     localMockMobiles[payload.mobileNumber] = true;
-    liveSeats.totalRegistered += 1;
-    if (seatInfo && seatInfo.cap !== null) {
-      seatInfo.filled += 1;
-      seatInfo.remaining = Math.max(0, seatInfo.cap - seatInfo.filled);
-      seatInfo.isFull = seatInfo.filled >= seatInfo.cap;
-    }
+    member.isRegistered = true;
+    liveSummary = buildSummaryFromRoster(rosterList);
+    totalRegistered += 1;
+    totalRemaining = Math.max(0, totalSeats - totalRegistered);
 
     var cleanCat = payload.category.replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_+|_+$/g, "");
     var cleanName = payload.fullName.replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_+|_+$/g, "");
@@ -1948,11 +1963,9 @@
       data: {
         committeeId: committeeId,
         category: payload.category,
-        district: payload.district,
         fullNamePrint: payload.fullName,
         designationPrint: payload.designation,
-        organizationLinePrint: payload.organizationLinePrint,
-        alsoShooraMember: payload.alsoShooraMember,
+        organizationLinePrint: STATE_ORG_LINE,
         mobileNumber: payload.mobileNumber,
         whatsappNumber: payload.whatsappNumber,
         photoFilename: filename,
@@ -1986,9 +1999,7 @@
     var fullNamePrint = d.fullNamePrint || payload.fullName;
     var designationPrint = d.designationPrint || payload.designation;
     var category = d.category || payload.category;
-    var district = d.district || payload.district || "—";
-    var orgLine = d.organizationLinePrint || payload.organizationLinePrint;
-    var alsoShoora = d.alsoShooraMember || payload.alsoShooraMember || "N/A";
+    var orgLine = d.organizationLinePrint || STATE_ORG_LINE;
     var mobile = d.mobileNumber || payload.mobileNumber;
     var whatsapp = d.whatsappNumber || payload.whatsappNumber;
     var photoFilename = response.photoFilename || d.photoFilename || (committeeId + ".jpg");
@@ -2001,8 +2012,6 @@
     document.getElementById("slipDesignation").textContent = designationPrint;
     document.getElementById("slipCategory").textContent = category;
     document.getElementById("slipOrgLine").textContent = orgLine;
-    document.getElementById("slipDistrict").textContent = district;
-    document.getElementById("slipAlsoShoora").textContent = alsoShoora;
     document.getElementById("slipMobile").textContent = "+91 " + mobile;
     document.getElementById("slipWhatsapp").textContent = "+91 " + whatsapp;
     document.getElementById("slipPhotoFilename").textContent = photoFilename;
@@ -2091,9 +2100,12 @@
 
   function resetPortalForAnother() {
     form.reset();
+    selectedMember = null;
+    lastPrefilledPhone = "";
     closeAllCustomSelects(null);
     whatsappInput.readOnly = false;
     resetPhotoState();
+    categorySelect.value = "";
     onCategoryChange();
     syncCustomSelect(categorySelect);
     submitErrorBanner.style.display = "none";
