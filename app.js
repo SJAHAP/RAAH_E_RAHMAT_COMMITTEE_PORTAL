@@ -3,7 +3,7 @@
  * 2-DAY GRAND RAAH E RAHMAT CONFERENCE - ORGANISING COMMITTEE ID PORTAL
  * ============================================================================
  * Features:
- *   - State-Level 169-Member Approved Roster (approved_roster.json + Live Sync)
+ *   - State-Level 170-Member Approved Roster (approved_roster.json + Live Sync)
  *   - Cascading Custom Dropdowns (Category -> Designation -> Searchable Member)
  *   - Automatic (Already Registered) Disabling & Roster Phone Pre-fill
  *   - Gallery-Only Studio Passport Photo Upload (NO capture="user")
@@ -32,7 +32,7 @@
     "Cabinet": ["President", "General Secretary", "Treasurer", "Vice-President", "Joint Secretary"],
     "Aamila Member": ["Aamila Member"],
     "Shoora Committee": ["Shoora Member"],
-    "Office IT Staff": ["Office Secretary", "IT Support Specialist", "Education Wing Support"]
+    "Office IT Staff": ["Office Secretary", "IT Support Specialist", "Education Wing Support", "Office Support Assistant"]
   };
 
   // Application State
@@ -40,9 +40,9 @@
   var totalSteps = 2;
   var rosterList = [];
   var liveSummary = null;
-  var totalSeats = 169;
+  var totalSeats = 170;
   var totalRegistered = 0;
-  var totalRemaining = 169;
+  var totalRemaining = 170;
   var selectedMember = null;
   var lastPrefilledPhone = "";
   var localMockMobiles = {};
@@ -203,7 +203,7 @@
             };
           });
           liveSummary = buildSummaryFromRoster(rosterList);
-          totalSeats = rosterList.length || 169;
+          totalSeats = rosterList.length || 170;
           totalRegistered = 0;
           totalRemaining = totalSeats;
           refreshSeatDependentUI();
