@@ -3,7 +3,7 @@
  * 2-DAY GRAND RAAH E RAHMAT CONFERENCE - ORGANISING COMMITTEE ID PORTAL
  * ============================================================================
  * Features:
- *   - State-Level 170-Member Approved Roster (approved_roster.json + Live Sync)
+ *   - State-Level 171-Member Approved Roster (approved_roster.json + Live Sync)
  *   - Cascading Custom Dropdowns (Category -> Designation -> Searchable Member)
  *   - Automatic (Already Registered) Disabling & Roster Phone Pre-fill
  *   - Gallery-Only Studio Passport Photo Upload (NO capture="user")
@@ -40,9 +40,9 @@
   var totalSteps = 2;
   var rosterList = [];
   var liveSummary = null;
-  var totalSeats = 170;
+  var totalSeats = 171;
   var totalRegistered = 0;
-  var totalRemaining = 170;
+  var totalRemaining = 171;
   var selectedMember = null;
   var lastPrefilledPhone = "";
   var localMockMobiles = {};
@@ -89,6 +89,10 @@
   var categorySelect = document.getElementById("categorySelect");
   var designationSelect = document.getElementById("designationSelect");
   var fullNameSelect = document.getElementById("fullNameSelect");
+  var groupNameCorrection = document.getElementById("groupNameCorrection");
+  var enableNameCorrectionCheckbox = document.getElementById("enableNameCorrection");
+  var correctedNameWrap = document.getElementById("correctedNameWrap");
+  var correctedFullNameInput = document.getElementById("correctedFullName");
   var roleStatusContainer = document.getElementById("roleStatusContainer");
   var roleCategoryBadge = document.getElementById("roleCategoryBadge");
   var rolePreviewTitle = document.getElementById("rolePreviewTitle");
@@ -203,7 +207,7 @@
             };
           });
           liveSummary = buildSummaryFromRoster(rosterList);
-          totalSeats = rosterList.length || 170;
+          totalSeats = rosterList.length || 171;
           totalRegistered = 0;
           totalRemaining = totalSeats;
           refreshSeatDependentUI();
@@ -757,6 +761,9 @@
     var desig = designationSelect.value;
     populateFullNameOptions(cat, desig);
     selectedMember = findRosterMember(cat, desig, fullNameSelect.value);
+    if (!selectedMember) {
+      resetNameCorrectionUI();
+    }
     updateRoleStatusBox();
     updateLiveIdCardPreview();
     renderSeatModal();
@@ -911,6 +918,23 @@
     syncCustomSelect(fullNameSelect);
   }
 
+  function getEffectivePrintName() {
+    if (!selectedMember) return "";
+    var defaultPrint = (selectedMember.printName || selectedMember.name || "").toUpperCase();
+    if (enableNameCorrectionCheckbox && enableNameCorrectionCheckbox.checked && correctedFullNameInput) {
+      var edited = correctedFullNameInput.value.replace(/\s+/g, " ").trim().toUpperCase();
+      if (edited) return edited;
+    }
+    return defaultPrint;
+  }
+
+  function resetNameCorrectionUI() {
+    if (groupNameCorrection) groupNameCorrection.style.display = "none";
+    if (enableNameCorrectionCheckbox) enableNameCorrectionCheckbox.checked = false;
+    if (correctedNameWrap) correctedNameWrap.style.display = "none";
+    if (correctedFullNameInput) correctedFullNameInput.value = "";
+  }
+
   function onCategoryChange() {
     var cat = categorySelect.value;
 
@@ -919,6 +943,7 @@
     toggleFieldError("groupFullName", "errorFullName", false);
 
     selectedMember = null;
+    resetNameCorrectionUI();
     if (lastPrefilledPhone && mobileInput.value === lastPrefilledPhone) {
       mobileInput.value = "";
       if (sameAsMobileCheckbox.checked) whatsappInput.value = "";
@@ -936,6 +961,7 @@
     toggleFieldError("groupFullName", "errorFullName", false);
 
     selectedMember = null;
+    resetNameCorrectionUI();
     if (lastPrefilledPhone && mobileInput.value === lastPrefilledPhone) {
       mobileInput.value = "";
       if (sameAsMobileCheckbox.checked) whatsappInput.value = "";
@@ -954,6 +980,17 @@
     selectedMember = findRosterMember(cat, desig, pickedName);
 
     validateField("fullName");
+
+    if (selectedMember) {
+      if (groupNameCorrection) groupNameCorrection.style.display = "flex";
+      if (enableNameCorrectionCheckbox) enableNameCorrectionCheckbox.checked = false;
+      if (correctedNameWrap) correctedNameWrap.style.display = "none";
+      if (correctedFullNameInput) {
+        correctedFullNameInput.value = (selectedMember.printName || "").toUpperCase();
+      }
+    } else {
+      resetNameCorrectionUI();
+    }
 
     if (selectedMember && selectedMember.phone) {
       var digits = selectedMember.phone.replace(/\D/g, "").slice(-10);
@@ -989,8 +1026,9 @@
 
     roleStatusContainer.style.display = "flex";
     roleCategoryBadge.textContent = cat;
-    rolePreviewTitle.textContent = selectedMember
-      ? (selectedMember.printName + " • " + desig)
+    var displayPrintName = getEffectivePrintName();
+    rolePreviewTitle.textContent = displayPrintName
+      ? (displayPrintName + " • " + desig)
       : desig;
     roleOrgLinePreview.textContent = "ID Card Line 3: " + STATE_ORG_LINE;
 
@@ -1017,7 +1055,7 @@
   function updateLiveIdCardPreview() {
     var cat = categorySelect.value;
     var desig = designationSelect.value;
-    var printName = selectedMember ? selectedMember.printName.toUpperCase() : "";
+    var printName = getEffectivePrintName();
 
     previewLine1.textContent = printName || "APPROVED FULL NAME";
     previewLine2.textContent = desig ? desig.toUpperCase() : "DESIGNATION";
@@ -1078,6 +1116,32 @@
     categorySelect.addEventListener("change", onCategoryChange);
     designationSelect.addEventListener("change", onDesignationChange);
     fullNameSelect.addEventListener("change", onFullNameChange);
+
+    if (enableNameCorrectionCheckbox) {
+      enableNameCorrectionCheckbox.addEventListener("change", function () {
+        if (this.checked) {
+          if (correctedNameWrap) correctedNameWrap.style.display = "flex";
+          if (correctedFullNameInput && selectedMember && !correctedFullNameInput.value.trim()) {
+            correctedFullNameInput.value = (selectedMember.printName || "").toUpperCase();
+          }
+          if (correctedFullNameInput) {
+            correctedFullNameInput.focus();
+          }
+        } else {
+          if (correctedNameWrap) correctedNameWrap.style.display = "none";
+        }
+        updateRoleStatusBox();
+        updateLiveIdCardPreview();
+      });
+    }
+
+    if (correctedFullNameInput) {
+      // Never mutate input.value inside input listener to prevent mobile keyboard auto-erasing
+      correctedFullNameInput.addEventListener("input", function () {
+        updateRoleStatusBox();
+        updateLiveIdCardPreview();
+      });
+    }
 
     // Mobile & WhatsApp numbers
     mobileInput.addEventListener("input", function () {
@@ -1862,7 +1926,8 @@
     }
 
     var selectedName = member.name;
-    var fullNamePrint = member.printName.toUpperCase();
+    selectedMember = member;
+    var fullNamePrint = getEffectivePrintName();
     var mobileNumber = mobileInput.value.replace(/\D/g, "");
     var whatsappNumber = whatsappInput.value.replace(/\D/g, "");
 
@@ -2102,6 +2167,7 @@
     form.reset();
     selectedMember = null;
     lastPrefilledPhone = "";
+    resetNameCorrectionUI();
     closeAllCustomSelects(null);
     whatsappInput.readOnly = false;
     resetPhotoState();

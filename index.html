@@ -32,7 +32,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
   <!-- Main Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
 
@@ -48,7 +48,7 @@
       </a>
 
       <div class="header-actions">
-        <button type="button" class="pill-btn" id="openSeatModalBtn" title="View live seat availability across the 169-member Organising Committee Roster">
+        <button type="button" class="pill-btn" id="openSeatModalBtn" title="View live seat availability across the 171-member Organising Committee Roster">
           <span class="pulse-dot"></span>
           <span>Live Seat Quotas</span>
         </button>
@@ -78,7 +78,7 @@
         </div>
         <div class="stat-item">
           <span>Approved Roster:</span>
-          <strong>169 State-Level Seats</strong>
+          <strong>171 State-Level Seats</strong>
         </div>
         <div class="stat-item">
           <span>Total Registered:</span>
@@ -190,6 +190,28 @@
               </div>
               <span class="field-hint">Search and select your approved name. Already registered entries are disabled. Printed in UPPERCASE as Line 1 on your official ID card.</span>
               <span class="field-error" id="errorFullName">Please select your approved member name from the roster.</span>
+            </div>
+
+            <!-- Optional Name Spelling Correction (Revealed after selecting a member) -->
+            <div class="form-group col-span-2 name-correction-card" id="groupNameCorrection" style="display: none;">
+              <label class="name-correction-check-row" for="enableNameCorrection">
+                <input type="checkbox" id="enableNameCorrection" />
+                <span>My name has a spelling mistake &mdash; edit name for ID card</span>
+              </label>
+
+              <div class="name-correction-input-wrap" id="correctedNameWrap" style="display: none;">
+                <label class="form-label" for="correctedFullName">
+                  <span>Correct Name for ID Card</span>
+                  <span class="label-badge-upper">Printed as Line 1 on ID Card</span>
+                </label>
+                <div class="input-container input-with-icon">
+                  <svg class="input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                  <input type="text" id="correctedFullName" name="correctedFullName" class="form-input uppercase-input" placeholder="E.G. FAZLUR RAHMAN QURAISHI UMRI" autocomplete="off" />
+                </div>
+                <span class="field-hint">Updates only the printed Line 1 spelling on your ID card. Leave blank or uncheck to use the default roster spelling.</span>
+              </div>
             </div>
 
             <!-- Live Role / Seat & Organization Line Preview Box -->
@@ -592,10 +614,10 @@
               <span class="district-code-badge">STATE</span>
               <div class="district-info-text">
                 <h4>Approved Organising Committee Roster</h4>
-                <p id="modalSummarySubtitle">Live seat availability across 169 state-level appointments</p>
+                <p id="modalSummarySubtitle">Live seat availability across 171 state-level appointments</p>
               </div>
             </div>
-            <span class="quota-indicator-pill available" id="modalOverallPill">169 Remaining</span>
+            <span class="quota-indicator-pill available" id="modalOverallPill">171 Remaining</span>
           </div>
         </div>
 
@@ -649,6 +671,6 @@
   </footer>
 
   <!-- Main JavaScript File -->
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

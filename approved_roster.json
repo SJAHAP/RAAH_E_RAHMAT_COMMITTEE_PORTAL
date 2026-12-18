@@ -395,17 +395,17 @@
     "sNo": 50,
     "category": "Shoora Committee",
     "designation": "Shoora Member",
-    "name": "Sk Abdus Sathar Sb",
-    "printName": "SK ABDUS SATHAR SB",
-    "phone": "8341811010"
+    "name": "Md Sanaullah sb",
+    "printName": "MD SANAULLAH SB",
+    "phone": "9959686841"
   },
   {
     "sNo": 51,
     "category": "Shoora Committee",
     "designation": "Shoora Member",
-    "name": "Sk Sharif Sb",
-    "printName": "SK SHARIF SB",
-    "phone": "9985344175"
+    "name": "Md Yakub sb",
+    "printName": "MD YAKUB SB",
+    "phone": "9490231198"
   },
   {
     "sNo": 52,
@@ -1321,38 +1321,46 @@
   },
   {
     "sNo": 166,
-    "category": "Office IT Staff",
-    "designation": "Office Secretary",
-    "name": "Abdul Muqtadir Umri",
-    "printName": "ABDUL MUQTADIR UMRI",
-    "phone": "9989449929"
+    "category": "Shoora Committee",
+    "designation": "Shoora Member",
+    "name": "Shaik Rasool",
+    "printName": "SHAIK RASOOL",
+    "phone": "7036993548"
   },
   {
     "sNo": 167,
     "category": "Office IT Staff",
-    "designation": "IT Support Specialist",
-    "name": "Abdul Haseeb Umri",
-    "printName": "ABDUL HASEEB UMRI",
-    "phone": "7674950020"
+    "designation": "Office Secretary",
+    "name": "Abdul Muqtadir Umri",
+    "printName": "ABDUL MUQTADIR UMRI",
+    "phone": "9989449746"
   },
   {
     "sNo": 168,
     "category": "Office IT Staff",
-    "designation": "Education Wing Support",
-    "name": "Omar Farooq",
-    "printName": "OMAR FAROOQ",
-    "phone": "8125763466"
+    "designation": "IT Support Specialist",
+    "name": "Abdul Haseeb Umri",
+    "printName": "ABDUL HASEEB UMRI",
+    "phone": "7674949649"
   },
   {
     "sNo": 169,
     "category": "Office IT Staff",
     "designation": "Education Wing Support",
-    "name": "Mohiuddin",
-    "printName": "MOHIUDDIN",
-    "phone": "9676881764"
+    "name": "Omar Farooq",
+    "printName": "OMAR FAROOQ",
+    "phone": "8125763038"
   },
   {
     "sNo": 170,
+    "category": "Office IT Staff",
+    "designation": "Education Wing Support",
+    "name": "Mohiuddin",
+    "printName": "MOHIUDDIN",
+    "phone": "9676881694"
+  },
+  {
+    "sNo": 171,
     "category": "Office IT Staff",
     "designation": "Office Support Assistant",
     "name": "Suleman Khan",
